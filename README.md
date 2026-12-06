@@ -1,9 +1,54 @@
 # PROJET ARTAG — OUTIL DE PARCOURS ET D’APPUI
 
-## Objet du projet
-Ce projet correspond à la mise en œuvre d’un outil de parcours et d’appui pour ARTAG.
+L’outil accompagne le suivi des parcours d’insertion et l’Appui TNS à l’ARTAG. La branche `main` rassemble le code intégré. Les propositions en cours se consultent dans les [demandes de fusion](https://github.com/So1968/OUTIL-PARCOURS-INSERTION/pulls).
 
-Il s’agit d’un projet déjà cadré sur le fond, sur l’architecture, sur les contenus fonctionnels, sur l’orientation visuelle générale, sur la séparation des espaces de travail, sur la couche didactique, sur la logique de démonstration, sur la sécurité et sur la perspective de déploiement.
+## Ce que l’on peut utiliser
+
+| Espace | Fonctions présentes dans `main` | Conditions |
+| --- | --- | --- |
+| Démonstration, au démarrage habituel | Évaluation avec la personne, file active, dossier, Appui TNS, bureau quotidien et vues de direction selon le profil simulé. | Données fictives uniquement. Une partie des saisies est conservée dans le navigateur. |
+| Recette privée, sur activation explicite | Bureau, tâches et rappels. Selon les modules ouverts, file active serveur, création d’un dossier, identité, autonomie, synthèse courte, note de continuité, notes partagées, relation d’aide réservée et entretiens avec suite facultative. | Écrans distincts reliés à l’API, configuration HTTPS, session professionnelle et droits côté serveur. L’activation institutionnelle et les essais avec le véritable SSO restent à valider. |
+
+Le serveur bloque le démarrage en production. Les liens ou brouillons pour Insertis et Mon Suivi Social préparent une saisie humaine. Une connexion institutionnelle à ces outils, à Outlook ou à OneDrive exige une autorisation et une recette dédiées.
+
+- Pour comprendre les écrans et leurs règles, ouvrir [l’index des documents](docs/INDEX.md).
+- Pour suivre le dossier côté serveur, voir [la file active](docs/51_FILE_ACTIVE_SERVEUR.md), [les deux écrans de synthèse et de continuité](docs/59_ECRANS_BLOCS_COURTS.md) et [les entretiens et leurs suites](docs/68_ECRAN_ENTRETIENS_ET_SUITES.md).
+- Pour préparer les essais techniques, lire [la notice du backend](backend/README.md), [les migrations](docs/48_MIGRATIONS_PRISMA_VERSIONNEES.md) et [la recette de restauration](docs/47_RECETTE_RESTAURATION_POSTGRES.md).
+
+## Démarrer la démonstration
+
+Utiliser Node.js 22, version majeure indiquée dans [`.nvmrc`](.nvmrc). Depuis la racine du dépôt, installer les dépendances verrouillées et ouvrir l’adresse locale affichée par Vite.
+
+```bash
+npm ci --prefix frontend
+npm run dev
+```
+
+## Vérifier une modification
+
+Depuis la racine, après installation du frontend et avec des données fictives uniquement.
+
+```bash
+npm run lint
+npm test
+npm run build
+npm run privacy
+npm ci --prefix backend
+npm run backend:test
+```
+
+`npm test` lance les tests de l’interface. `npm run backend:test` lance les tests de l’API. Les essais qui exigent PostgreSQL s’exécutent dans [la CI backend](.github/workflows/backend.yml). [Un contrôle distinct](.github/workflows/postgres-recovery.yml) sauvegarde puis restaure une base fictive.
+
+## Se repérer dans le dépôt
+
+| Emplacement | À y chercher |
+| --- | --- |
+| [frontend/src](frontend/src/) | Interface React, écrans de démonstration et écrans de recette. |
+| [backend](backend/) | API Express, services d’habilitation, schéma Prisma, migrations et tests. |
+| [public](public/) | Logo ARTAG utilisé par Vite. |
+| [docs](docs/INDEX.md) | Cadre métier, notices, contrats des écrans, décisions et comptes rendus de recette. |
+| [docs/reference](docs/reference/) | Brief de conception, feuille de route, stack recommandée et modèles cibles. |
+| [scripts](scripts/) et [workflows](.github/workflows/) | Contrôle de confidentialité et vérifications automatisées. |
 
 ## Important
 Ce projet ne doit pas être réinventé.
@@ -29,53 +74,6 @@ En cas de doute :
 - ne rien inventer
 - ne pas improviser
 
-## Structure du projet
-- `frontend/src/` : interface React et logique du prototype
-- `public/` : assets publiés par Vite (voir `frontend/vite.config.js`), dont le logo ARTAG utilisé au build
-- `docs/` : spécifications complètes et obligatoires du projet
-
-## Backend — fondations techniques
-
-Un socle séparé `backend/` est en préparation sur GitHub : Express, schéma PostgreSQL/Prisma, contrôles d'habilitation testables côté serveur. Les routes de dossiers restent **désactivées** et le démarrage en production est bloqué.
-
-- [Instructions et limitations du backend](backend/README.md).
-- [Habilitations et état du socle](docs/37_SOCLE_BACKEND_ET_HABILITATIONS.md).
-- [Correspondance provisoire avec les référentiels de la Métropole](docs/38_CORRESPONDANCE_REFERENTIELS_METROPOLE.md) : repérage documentaire, sans créer d'obligations non confirmées.
-
-Le frontend existant reste en mode prototype et n'est pas relié à cette API. Ne pas y saisir de données réelles.
-
-Un [écran de notes partagées pour la recette privée](docs/50_ECRAN_NOTES_PARTAGEES.md) prépare le chargement, la correction, la validation et l'historique via l'API. Il est désactivé par défaut, exige HTTPS et ne reprend aucune donnée locale du prototype.
-
-La [file active serveur du même module](docs/51_FILE_ACTIVE_SERVEUR.md) permet d'ouvrir les notes depuis les seuls dossiers autorisés en rédaction, avec leur numéro ARTAG. Les dossiers sans numéro sont conservés et signalés pour identification, sans référence générée automatiquement.
-
-L'[API du numéro ARTAG versionné](docs/52_REFERENCE_ARTAG_VERSIONNEE.md) prépare son attribution/correction par la référente titulaire sur un dossier existant identifié. Elle conserve ancienne valeur, auteur et motif, refuse les conflits et ne propose pas d'attribution en aveugle depuis la liste.
-
-L'[écran Identité / références](docs/53_ECRAN_REFERENCE_ARTAG.md) relie maintenant la file active à la correction motivée et à l'historique d'un numéro déjà renseigné. Le module de recette reste désactivé par défaut ; une coupure réseau ne provoque aucun renvoi automatique.
-
-La [création contrôlée depuis la file active](docs/54_CREATION_DOSSIER_CONTROLEE.md) prépare un dossier portant un numéro ARTAG déjà attribué, pour la référente connectée, avec première révision et audit. Une vérification après réponse perdue conserve la même demande ; aucun numéro ni rapprochement de personne n'est généré automatiquement.
-
-Le [bloc identité minimal](docs/55_IDENTITE_MINIMALE_VERSIONNEE.md) prépare Nom, Prénom, Numéro Insertis et Âge pour la référente titulaire du dossier identifié, avec motif et historique des valeurs antérieures. Les champs inconnus restent non renseignés ; aucun rapprochement ni connecteur n'est activé.
-
-## Démarrage local
-
-Depuis la racine du dépôt :
-
-```bash
-npm install --prefix frontend
-npm run dev
-```
-
-Contrôles avant livraison :
-
-```bash
-npm run lint
-npm test
-npm run build
-npm run privacy
-```
-
-L’application reste actuellement un prototype frontend. Les droits visibles et le stockage local ne remplacent pas l’authentification, les autorisations serveur, la base de données et la traçabilité prévues dans l’architecture cible.
-
 ## Entrées principales validées
 - Parcours social / socio-professionnel
 - Appui TNS
@@ -100,11 +98,6 @@ Aucune partie du projet ne doit être modifiée hors des spécifications fournie
 
 ## Entretien du dépôt et confidentialité
 
-- Navigation dans les spécifications : [index documentaire](docs/INDEX.md).
-- `main` contient le code consolidé. Les branches de fonctionnalités fusionnées sont des archives de développement, non des versions concurrentes à réintégrer.
-- Les contrôles automatiques vérifient lint, tests, build et les chemins/extensions à risque ainsi que certains motifs sensibles dans les fichiers texte suivis par Git. Ils ne certifient pas l’absence de données personnelles non reconnaissables automatiquement ni la confidentialité de l’historique Git.
-- Ce dépôt est public à la date de l’état des lieux du 22 octobre 2026 : **aucune donnée réelle de bénéficiaire, document professionnel confidentiel ou secret d’accès ne doit y figurer**.
-- Le frontend reste un prototype : **ne pas y saisir de données réelles avant validation ARTAG**, authentification, droits serveur, stockage et sécurité conformes.
-- Les documents professionnels restent dans les espaces ARTAG autorisés, sans copie automatique vers GitHub. Toute connexion Outlook, OneDrive ou Insertis exige une validation préalable et un test effectif.
+Ce dépôt est public. Les dossiers de bénéficiaires, les exports de travail, les documents confidentiels et les secrets d’accès restent dans les espaces autorisés par l’ARTAG. Le contrôle automatique de confidentialité recherche des chemins, extensions et motifs définis dans les fichiers suivis. Son résultat porte uniquement sur ce périmètre.
 
-- Les anciennes branches peuvent être archivées sous `archive/20261022/*` (tags Git) avant suppression : l’historique demeure accessible sans multiplier les branches de développement.
+Pour comparer une branche avec `main`, vérifier ses différences et sa demande de fusion, y compris lorsque le nom évoque un ancien lot. Le [suivi du tri des branches historiques](https://github.com/So1968/OUTIL-PARCOURS-INSERTION/issues/71) conserve les décisions à instruire. Les archives existantes utilisent notamment des tags sous `archive/20261022/`.
