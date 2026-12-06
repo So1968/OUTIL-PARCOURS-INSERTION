@@ -1,5 +1,10 @@
 # Avancement du projet — Outil ARTAG
 
+## 2026-12-06 — Restauration des contenus chiffrés
+
+- PR #103 intégrée après cinq contrôles réussis : brique cryptographique isolée.
+- Proposition d'extension de la [recette de restauration](47_RECETTE_RESTAURATION_POSTGRES.md) aux versions chiffrées fictives et clés temporaires séparées. Aucun chiffrement de sauvegarde complète ni activation institutionnelle.
+
 ## 2026-12-06 — Cloisonnement et chiffrement
 
 - PR #102 intégrée après cinq contrôles réussis : contrôle de session et recette du cloisonnement.

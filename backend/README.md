@@ -93,3 +93,5 @@ Voir [le périmètre de l'inventaire](../docs/73_INVENTAIRE_CONSERVATION_RECETTE
 ## Chiffrement applicatif — brique isolée de recette
 
 Le module `src/contentEncryption.js` expérimente des enveloppes authentifiées AES-256-GCM et la lecture de versions associées à des clés différentes. Les tests injectent exclusivement des clés aléatoires éphémères. Aucun service métier ne l'utilise encore ; aucun champ PostgreSQL n'est migré ni chiffré par ce lot. Voir [le périmètre et les prérequis](../docs/74_CHIFFREMENT_RECETTE.md). Le coffre de clés, les procédures de restauration et la migration devront être validés indépendamment.
+
+La recette de restauration inclut également des enveloppes chiffrées fictives sur deux versions, avec deux clés temporaires séparées de la sauvegarde. Ce test n'active pas le chiffrement des notes métier ni du fichier de sauvegarde complet. Voir [la recette PostgreSQL](../docs/47_RECETTE_RESTAURATION_POSTGRES.md).

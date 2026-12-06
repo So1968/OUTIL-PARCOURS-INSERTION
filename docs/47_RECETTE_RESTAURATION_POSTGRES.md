@@ -54,3 +54,9 @@ Ce document ne doit pas servir de preuve d'homologation. La réussite d'un test 
 ## Évolution d'octobre 2026 : migrations CI versionnées
 
 Le test de restauration emploie désormais une migration versionnée Prisma, vérifie le registre `_prisma_migrations` et contrôle la dérive du schéma restauré. Voir [la notice des migrations](48_MIGRATIONS_PRISMA_VERSIONNEES.md). Ces contrôles restent limités aux bases fictives du runner.
+
+## Évolution de décembre 2026 : restauration d'enveloppes chiffrées fictives
+
+La recette inclut deux versions d'un texte fictif, chiffrées avec deux clés éphémères différentes. La version courante et les révisions sont contrôlées avant et après restauration, avec authentification du contexte, vérification du contenu attendu et empreinte des enveloppes. Le test vérifie que la seule clé courante ne permet pas de lire l'ancienne version, et que l'absence du fichier de clés fait échouer la vérification restaurée. Les clés sont créées dans un répertoire temporaire distinct de la sauvegarde, non monté dans le conteneur PostgreSQL ; elles ne sont ni imprimées ni publiées. Les fichiers temporaires sont nettoyés en fin d'étape.
+
+Cette recette ne chiffre pas le fichier de sauvegarde complet : les autres enregistrements sont fictifs et restent dans leur format habituel. Les enveloppes sont injectées uniquement par le script de recette, sans service métier ni migration. Elle ne constitue pas un coffre de clés réel, une rotation opérationnelle, une garantie de récupération après perte de clé, ni une procédure de sauvegarde de production. La conservation des clés anciennes et la restauration contrôlée demeurent à valider institutionnellement.

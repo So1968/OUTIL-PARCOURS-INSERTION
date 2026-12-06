@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { readFile, lstat } from "node:fs/promises";
+import { createContentEncryption, ContentEncryptionError } from "../src/contentEncryption.js";
 import { PrismaClient } from "@prisma/client";
 
 // JAMAIS de sauvegarde de production : uniquement la base éphémère GitHub CI.
@@ -17,7 +19,8 @@ export function ensureEphemeralRecoveryTarget(env = process.env) {
       !["127.0.0.1", "localhost"].includes(url.hostname) ||
       url.port !== "5432" ||
       !["/artag_ci_demo", "/artag_ci_restore"].includes(url.pathname) ||
-      url.searchParams.get("schema") !== "public") {
+      url.searchParams.get("schema") !== "public" ||
+      [...url.searchParams.keys()].length !== 1 || url.hash) {
     throw new Error("CIBLE_RECETTE_INVALIDE");
   }
   return url.pathname.slice(1);
@@ -34,7 +37,32 @@ const referenceActorId = "00000000-0000-4000-8000-000000000052";
 const creationRequestId = "00000000-0000-4000-8000-000000000053";
 const recoveryIdentity = { lastName: "FICTIF RESTAURATION", firstName: "Recette", insertisNumber: "INSERTIS-RECETTE-FICTIVE", age: 40 };
 
-async function seed(db, env) {
+const encryptedNoteId = "00000000-0000-4000-8000-000000000054";
+const encryptedTexts = ["Écrit de recette fictif — version initiale.", "Écrit de recette fictif — version corrigée."];
+const contextFor = revision => ({ caseId, recordId: encryptedNoteId, field: "recovery.sharedNote.text", revision });
+
+async function readRecoveryKeys(env) {
+  const path = env.ARTAG_RECOVERY_KEYS_FILE;
+  if (!path) throw new Error("CLES_RECETTE_REQUISES");
+  const metadata = await lstat(path);
+  if (!metadata.isFile() || metadata.size > 1024 || (metadata.mode & 0o077) !== 0) {
+    throw new Error("FICHIER_CLES_RECETTE_INVALIDE");
+  }
+  const input = JSON.parse(await readFile(path, "utf8"));
+  if (!input || Object.keys(input).length !== 2 ||
+      !["old","current"].every(key => typeof input[key] === "string" && /^[A-Za-z0-9_-]{43}$/.test(input[key]))) {
+    throw new Error("CLES_RECETTE_INVALIDES");
+  }
+  const keys = new Map(Object.entries(input).map(([id,value]) => {
+    const key = Buffer.from(value,"base64url");
+    if (key.length !== 32 || key.toString("base64url") !== value) throw new Error("CLES_RECETTE_INVALIDES");
+    return [id,key];
+  }));
+  if (keys.get("old").equals(keys.get("current"))) throw new Error("CLES_RECETTE_IDENTIQUES");
+  return keys;
+}
+
+async function seed(db, env, keys) {
   if (ensureEphemeralRecoveryTarget(env) !== "artag_ci_demo") {
     throw new Error("SEMIS_AUTORISE_SUR_BASE_ORIGINE_UNIQUEMENT");
   }
@@ -92,9 +120,55 @@ async function seed(db, env) {
   await db.auditEvent.create({
     data: { actorId: userId, eventType: "RECOVERY_FIXTURE", purpose: "Recette fictive de restauration" },
   });
+
+  // Enveloppes de test dans des champs texte existants : ce n'est pas
+  // une migration ni un format métier activé. Aucun service HTTP n'est lancé.
+  const first = createContentEncryption({activeKeyId:"old",keys});
+  const current = createContentEncryption({activeKeyId:"current",keys});
+  const oldText = JSON.stringify(first.encrypt(encryptedTexts[0], contextFor(1)));
+  const newText = JSON.stringify(current.encrypt(encryptedTexts[1], contextFor(2)));
+  await db.sharedNote.create({data:{
+    id: encryptedNoteId, caseId, text:newText, version:2, validated:false,
+  }});
+  await db.sharedNoteRevision.createMany({data:[
+    {noteId:encryptedNoteId,caseId,version:1,text:oldText,actorId:referenceActorId,reason:"Recette chiffrée initiale"},
+    {noteId:encryptedNoteId,caseId,version:2,text:newText,actorId:referenceActorId,reason:"Recette chiffrée corrigée"},
+  ]});
+  await db.caseFile.update({where:{id:caseId},data:{version:4}});
 }
 
-async function snapshot(db) {
+async function encryptedSnapshot(db,keys) {
+  const note = await db.sharedNote.findUnique({where:{id:encryptedNoteId},select:{
+    id:true,caseId:true,text:true,version:true,validated:true,createdAt:true,updatedAt:true,
+  }});
+  const revisions = await db.sharedNoteRevision.findMany({
+    where:{noteId:encryptedNoteId},orderBy:{version:"asc"},
+    select:{caseId:true,noteId:true,version:true,text:true,actorId:true,reason:true,validated:true,createdAt:true},
+  });
+  if (!note || note.caseId !== caseId || note.version !== 2 || note.validated ||
+      revisions.length !== 2 || revisions[0].version !== 1 || revisions[1].version !== 2 ||
+      revisions[1].text !== note.text ||
+      revisions.some(row=>row.caseId!==caseId || row.noteId!==encryptedNoteId ||
+        row.actorId!==referenceActorId || row.validated)) throw new Error("HISTORIQUE_RECETTE_INVALIDE");
+  const cipher = createContentEncryption({activeKeyId:"current",keys});
+  const currentOnly = createContentEncryption({activeKeyId:"current",keys:new Map([["current",keys.get("current")]])});
+  const old = JSON.parse(revisions[0].text);
+  const latest = JSON.parse(revisions[1].text);
+  if (old.keyId !== "old" || latest.keyId !== "current" ||
+      cipher.decrypt(old,contextFor(1)) !== encryptedTexts[0] ||
+      cipher.decrypt(latest,contextFor(2)) !== encryptedTexts[1] ||
+      currentOnly.decrypt(latest,contextFor(2)) !== encryptedTexts[1]) {
+    throw new Error("CONTENU_RECETTE_INVALIDE");
+  }
+  let rejected = false;
+  try { currentOnly.decrypt(old,contextFor(1)); }
+  catch(error) { if (!(error instanceof ContentEncryptionError)) throw error; rejected = true; }
+  if (!rejected) throw new Error("ANCIENNE_CLE_RECETTE_REQUISE");
+  // L'empreinte porte sur les enveloppes et métadonnées, jamais les clés.
+  return {note,revisions};
+}
+
+async function snapshot(db, keys) {
   const [user, tasks, events, auditCount, caseFile, referenceRevisions, referenceActor, creationRequest, creationAuditCount,
     caseIdentity, identityRevisions, identityAuditCount] = await Promise.all([
     db.userAccount.findUnique({
@@ -136,7 +210,7 @@ async function snapshot(db) {
       tasks.length !== 2 || events.length !== 1 || auditCount !== 1 ||
       tasks[0].id !== taskIds[0] || tasks[1].id !== taskIds[1] ||
       events[0].requestId !== eventRequestId || caseFile?.artagReference !== "ARTAG-RECETTE-FICTIVE" ||
-      caseFile.version !== 2 || caseFile.referentId !== referenceActorId ||
+      caseFile.version !== 4 || caseFile.referentId !== referenceActorId ||
       !referenceActor?.enabled || referenceActor.role !== "REFERENTE" ||
       referenceRevisions.length !== 1 || referenceRevisions[0].dossierVersion !== 1 ||
       referenceRevisions[0].previousReference !== null || referenceRevisions[0].artagReference !== caseFile.artagReference ||
@@ -152,7 +226,7 @@ async function snapshot(db) {
     throw new Error("IDENTITE_FICTIVE_ABSENTE_OU_CORROMPUE");
   }
   return { user, tasks, events, auditCount, caseFile, referenceRevisions, referenceActor, creationRequest, creationAuditCount,
-    caseIdentity, identityRevisions, identityAuditCount };
+    caseIdentity, identityRevisions, identityAuditCount, encrypted: await encryptedSnapshot(db,keys) };
 }
 
 export function fingerprint(data) {
@@ -168,11 +242,12 @@ async function main() {
   if (action === "seed" && target !== "artag_ci_demo") {
     throw new Error("SEMIS_AUTORISE_SUR_BASE_ORIGINE_UNIQUEMENT");
   }
+  const keys = await readRecoveryKeys(process.env);
   const db = new PrismaClient();
   try {
     await db.$connect();
-    if (action === "seed") await seed(db, process.env);
-    const result = fingerprint(await snapshot(db));
+    if (action === "seed") await seed(db, process.env, keys);
+    const result = fingerprint(await snapshot(db, keys));
     // Seulement une empreinte de données fictives. Jamais d'URL SQL ou de contenu.
     process.stdout.write(result + "\n");
   } finally {
