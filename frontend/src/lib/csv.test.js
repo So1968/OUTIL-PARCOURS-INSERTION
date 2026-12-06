@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCsv } from "./csv";
+import { decodeCsv, parseCsv } from "./csv";
 
 describe("import CSV Insertis", () => {
   it("détecte le point-virgule et retire le BOM", () => {
@@ -22,5 +22,27 @@ describe("import CSV Insertis", () => {
 
   it("ignore un fichier sans ligne de données", () => {
     expect(parseCsv("Prénom;Nom")).toEqual([]);
+  });
+});
+
+describe("encodage des exports fictifs", () => {
+  it("conserve les accents en UTF-8, avec ou sans BOM", () => {
+    const texte = "Numéro Insertis;Prénom\nA-1;Été";
+    for (const prefixe of ["", "\uFEFF"]) {
+      expect(parseCsv(decodeCsv(new TextEncoder().encode(prefixe + texte)))).toEqual([
+        { "Numéro Insertis": "A-1", Prénom: "Été" },
+      ]);
+    }
+  });
+
+  it("lit un fichier Windows-1252", () => {
+    const bytes = Uint8Array.from([..."Prénom;Note\nÉté;Fictif"].map(char => char.charCodeAt(0)));
+    expect(parseCsv(decodeCsv(bytes))).toEqual([{ Prénom: "Été", Note: "Fictif" }]);
+  });
+
+  it("refuse un BOM UTF-8 suivi de données invalides et un fichier contenant des octets nuls", () => {
+    expect(() => decodeCsv(Uint8Array.of(0xef, 0xbb, 0xbf, 0xff))).toThrow();
+    expect(() => decodeCsv(Uint8Array.of(65, 0, 66))).toThrow();
+    expect(parseCsv('Nom;Note\nFictif;"texte non fermé')).toEqual([]);
   });
 });
