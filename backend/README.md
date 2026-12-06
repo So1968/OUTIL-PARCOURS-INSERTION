@@ -1,21 +1,10 @@
-> **État actualisé — 23 octobre 2026 :** le début de cette notice retrace les toutes premières étapes et contient des mentions historiquement dépassées (« aucune session », « toutes les routes désactivées »). Le statut actuel est dans les sections **Sessions HTTP**, **SSO**, **Écriture HTTP**, **Tâches personnelles** et [audit sécurité](../docs/43_AUDIT_SECURITE_BACKEND_ET_CORRECTIFS.md). Les fonctionnalités sont toujours désactivées hors configuration de recette autorisée, et le serveur interdit la production.
+# Backend ARTAG — développement et recette privée
 
-> **25 octobre 2026 :** la préparation des notes partagées comprend désormais correction motivée, validation après relecture et historique paginé, protégés par le même verrou de recette. Toute correction retire la validation ; chaque état reste conservé avec son auteur et sa date. Les brouillons et leur historique exigent `SHARED_WRITE`, sans élargir les droits de lecture de continuité. Voir [le contrat et la recette des notes versionnées](../docs/49_NOTES_PARTAGEES_VERSIONNEES.md). Aucun écran ni connecteur n'est activé.
+Le serveur Express écoute sur l’interface locale. Au démarrage par défaut, `/healthz` répond, `/readyz` signale l’absence de base connectée et les routes métier sont fermées. Le démarrage en production est bloqué.
 
-# Backend ARTAG — socle technique désactivé par défaut
+En recette autorisée, la session et les habilitations serveur conditionnent les lectures et écritures. Les contrats décrivent notamment [la création d’un dossier](../docs/54_CREATION_DOSSIER_CONTROLEE.md), [l’identité](../docs/55_IDENTITE_MINIMALE_VERSIONNEE.md), [les notes partagées](../docs/49_NOTES_PARTAGEES_VERSIONNEES.md), [le bloc professionnel réservé](../docs/64_RELATION_AIDE_RESERVEE_VERSIONNEE.md) et [les entretiens avec suite facultative](../docs/67_ENTRETIENS_ET_SUITES_CONFIRMEES.md).
 
-> **Bloc identité — 26 octobre 2026 :** `GET/PATCH /api/dossiers/:caseId/identite` prépare les quatre champs prévus, seulement pour la référente titulaire d'un dossier identifié non archivé. État, révision avant/après, compteur global et audit sont transactionnels. Aucun champ nominal n'est ajouté aux API de file, notes ou référence ; aucun rapprochement ni connecteur. Le même verrou de recette SSO/HTTPS/CSRF reste requis et fermé par défaut. Voir [le contrat du bloc identité](../docs/55_IDENTITE_MINIMALE_VERSIONNEE.md).
-
-> **26 octobre 2026 :** `POST /api/dossiers` prépare la création d'un dossier avec numéro ARTAG déjà attribué, uniquement pour la référente connectée. Le même verrou de recette, la session et le CSRF sont requis. Demande personnelle immuable, référence, première révision et audit sont transactionnels ; rejouer une demande connue revérifie les droits et retrouve le dossier courant sans doublon. Voir [le contrat de création et ses limites](../docs/54_CREATION_DOSSIER_CONTROLEE.md). Le module reste fermé par défaut, sans création de comptes ni déploiement institutionnel.
-
-Ce dossier introduit **Express + PostgreSQL/Prisma** conformément à `STACK_RECOMMANDEE.md` et `docs/27_ARCHITECTURE_APPLICATIVE.md`.
-
-**État : développement seulement. Aucune donnée de bénéficiaire ne doit être utilisée.**
-- Un serveur Express limité à `GET /healthz` ; toutes les routes `/api/*` répondent `503 METIER_NON_ACTIVE`.
-- Écoute sur `127.0.0.1` uniquement ; refus explicite de démarrer si `NODE_ENV=production`.
-- Cas de tests avec identités purement fictives : décisions d'accès par rôle, affectation, auteur de note et dérogation temporaire.
-- Modèle Prisma de préparation : utilisateurs, dossiers, affectations, autorisations limitées, journal d'audit, notes partagées et réservées, références externes inactives par défaut.
-- **Aucune session utilisateur, aucun mot de passe, aucune authentification réelle, aucun contrôle de dossier en base, aucune migration et aucun connecteur actif à ce stade.** Les tests de permissions sont un contrat pour l'implémentation future, pas une autorisation d'utiliser des données réelles.
+Le projet suit la [stack recommandée](../docs/reference/STACK_RECOMMANDEE.md) et [l’architecture applicative](../docs/27_ARCHITECTURE_APPLICATIVE.md). Les essais utilisent des identités et des dossiers fictifs. Les conditions de validation institutionnelle figurent dans [le guide du projet](../README.md).
 
 ## En environnement de développement isolé
 
@@ -41,37 +30,35 @@ Une future instance ARTAG devra obtenir validation du responsable de traitement,
 - Les notes réservées ne sont jamais déduites d'un droit de lecture sur le dossier partagé.
 - Les connecteurs Insertis, Mon Suivi Social, Outlook et OneDrive sont désactivés par défaut. Aucun secret dans Git ni dans le frontend.
 
-## Service de lecture testé, mais non exposé
+## Lecture du dossier et migrations
 
-`src/caseAccessService.js` fournit `readCaseOverview` : il reçoit un futur fournisseur de sujet authentifié par le serveur, lit le rôle depuis PostgreSQL, vérifie l'affectation et journalise la lecture dans la même transaction. Son résultat ne contient que `id`, `version` et `updatedAt`, **jamais les notes professionnelles ou les données nominatives**. Les comptes et données d'essai sont exclusivement fictifs. Aucun endpoint ne l'appelle actuellement.
+En recette privée, `GET /api/dossiers/:caseId/overview` appelle `readCaseOverview`. Ce service vérifie la session et l’affectation au dossier, puis journalise la lecture dans la transaction. La réponse se limite à l’identifiant, à la version et à la date de mise à jour.
 
-La CI utilise un conteneur PostgreSQL éphémère et y applique le schéma par `prisma db push` uniquement dans ce contexte. Cela n'est **pas** une migration de production ni une procédure à lancer sur une base ARTAG.
+La [CI backend](../.github/workflows/backend.yml) déploie les migrations versionnées sur PostgreSQL éphémère, rejoue le déploiement et vérifie la dérive du schéma. La [recette de restauration](../docs/47_RECETTE_RESTAURATION_POSTGRES.md) utilise une seconde base fictive.
 
 ## Sessions HTTP : état de préparation
 
-Le backend prévoit des sessions de huit heures avec jeton aléatoire de 256 bits et hachage en base, jamais une identité ou un rôle provenant des requêtes. Un compte doit être actif en base. La route `GET /api/dossiers/:caseId/overview` n'existe que si une base privée est explicitement injectée côté serveur ; elle ne lit aucune note, ne renvoie aucune identité et journalise toute lecture. L'application lancée avec `npm run backend:dev` **ne branche pas** cette base et garde toutes les routes métier fermées. Les tests HTTP utilisent uniquement PostgreSQL fictif.
+Le backend gère des sessions de huit heures avec jeton aléatoire de 256 bits et hachage en base, jamais une identité ou un rôle provenant des requêtes. Un compte doit être actif en base. La route `GET /api/dossiers/:caseId/overview` n'existe que si une base privée est explicitement injectée côté serveur ; elle ne lit aucune note, ne renvoie aucune identité et journalise toute lecture. Avec sa configuration par défaut, `npm run backend:dev` laisse la base déconnectée et les routes métier fermées. Les tests HTTP utilisent uniquement PostgreSQL fictif.
 
-Un futur callback OpenID Connect valide devra rattacher le sujet émis par un fournisseur autorisé au modèle `IdentityLink` pré-provisionné, puis appeler `issueSession`. **Ne jamais appeler cette fonction depuis une route qui accepterait un identifiant de compte envoyé par le navigateur.**
+En recette, le callback OpenID Connect rattache le sujet vérifié au modèle `IdentityLink` pré-provisionné avant d’appeler `issueSession`. L’identité du compte est déterminée côté serveur.
 
 ## Authentification nominative — intégration SSO préparée
 
 Le module `src/oidcProvider.js` utilise `openid-client` 6 pour le flux d'autorisation OIDC avec PKCE, state et nonce. `src/authRouter.js` impose une tentative courte à usage unique, et contrôle la correspondance d'un `issuer + subject` cryptographiquement validé avec un lien `IdentityLink` **pré-provisionné** vers un compte actif en base. Il ne crée pas de comptes à partir du nom ou de l'email. La déconnexion révoque la session, et le serveur n'accepte pas d'opérations métier sans une session vérifiée.
 
-L'activation est **désactivée par défaut**. Un environnement local sécurisé, sous contrôle de la structure, devra fournir `ARTAG_OIDC_ENABLED=1`, `DATABASE_URL`, `ARTAG_OIDC_ISSUER` (tenant dédié), `ARTAG_OIDC_CLIENT_ID`, `ARTAG_OIDC_CLIENT_SECRET`, `ARTAG_PUBLIC_ORIGIN` (HTTPS), `ARTAG_OIDC_REDIRECT_URI` (HTTPS, chemin `/auth/callback`). Ces valeurs ne doivent jamais être commitées. L'instance normale n'a pas ces paramètres et conserve les routes fermées. Le mode production demeure interdit.
+Le SSO est **désactivé par défaut**. Un environnement local sécurisé, sous contrôle de la structure, devra fournir `ARTAG_OIDC_ENABLED=1`, `DATABASE_URL`, `ARTAG_OIDC_ISSUER` (tenant dédié), `ARTAG_OIDC_CLIENT_ID`, `ARTAG_OIDC_CLIENT_SECRET`, `ARTAG_PUBLIC_ORIGIN` (HTTPS), `ARTAG_OIDC_REDIRECT_URI` (HTTPS, chemin `/auth/callback`). Ces valeurs ne doivent jamais être commitées. L'instance normale n'a pas ces paramètres et conserve les routes fermées. Le mode production demeure interdit.
 
 Le test d'intégration emploie un fournisseur OIDC **simulé** pour tester les règles métier sans s'authentifier chez Microsoft ; aucune preuve d'interopérabilité réelle avec le tenant ARTAG n'en découle. La mise en production exige une revue SSI/RGPD, une configuration M365/SSO autorisée et un essai en environnement de recette.
 
 ## Écriture HTTP et CSRF (désactivés par défaut)
 
-L'activation de la préparation des notes exige `ARTAG_OIDC_ENABLED=1` **et** `ARTAG_ENABLE_SHARED_WRITES=1`, avec `ARTAG_CSRF_SECRET` (au minimum 32 caractères aléatoires) fourni exclusivement par l'environnement de recette autorisé. Le navigateur doit joindre son cookie de session `Secure/HttpOnly`, un `Origin` HTTPS conforme et l'en-tête `X-CSRF-Token` obtenu sur `GET /auth/csrf`. Le serveur vérifie à nouveau le compte, l'affectation, la version du dossier et journalise l'opération dans une transaction PostgreSQL. Aucune écriture externe n'est active. Le frontend comprend un client same-origin *non encore branché aux écrans historiques*.
+L'activation de la préparation des notes exige `ARTAG_OIDC_ENABLED=1` **et** `ARTAG_ENABLE_SHARED_WRITES=1`, avec `ARTAG_CSRF_SECRET` (au minimum 32 caractères aléatoires) fourni exclusivement par l'environnement de recette autorisé. Le navigateur doit joindre son cookie de session `Secure/HttpOnly`, un `Origin` HTTPS conforme et l'en-tête `X-CSRF-Token` obtenu sur `GET /auth/csrf`. Le serveur vérifie à nouveau le compte, l'affectation, la version du dossier et journalise l'opération dans une transaction PostgreSQL. Aucune écriture externe n'est active. Les écrans dédiés à la recette utilisent le client de même origine. Les écrans historiques restent dans le prototype.
 
 ## Tâches personnelles PostgreSQL (recette contrôlée)
 
 Le modèle `WorkTask` et `src/workTaskService.js` introduisent une liste **privée à chaque compte actif**. Les routes `/api/mes-taches` ne sont disponibles que si `ARTAG_ENABLE_WORK_TASKS=1`, `ARTAG_OIDC_ENABLED=1`, `ARTAG_CSRF_SECRET` robuste et les paramètres HTTPS/SSO sont présents. Les mutations demandent un jeton `/auth/csrf`, une session valide, vérifient propriétaire et version puis écrivent un journal transactionnel.
 
 Le volet React ne se manifeste que si `VITE_ARTAG_SECURE_TASKS=1` et si le site est servi en HTTPS ; il ne migre ni ne partage les données du navigateur. Tests avec comptes fictifs, **aucune activation automatique, aucun dossier réel et production toujours interdite**. Détail : `docs/41_TACHES_PRIVEES_POSTGRESQL.md`.
-
-Les passages historiques en début de ce README décrivent les étapes précédentes du prototype ; l'état actuel des routes est expliqué dans la présente section et le code.
 
 ## Protection des tentatives et entretien des sessions — 23 octobre 2026
 
@@ -89,7 +76,7 @@ Ce drapeau est une **protection technique complémentaire**, jamais une preuve d
 
 Le workflow GitHub Actions `postgres-recovery.yml` crée quelques données strictement fictives sur la base éphémère, effectue une sauvegarde personnalisée avec `pg_dump`, restaure une seconde base **vide** via `pg_restore --single-transaction`, puis compare les empreintes SHA-256 des enregistrements attendus. La sauvegarde est supprimée sur le runner, jamais publiée dans un artefact. Cette vérification n'est **ni une sauvegarde réelle ARTAG ni une preuve d'homologation** : voir `docs/47_RECETTE_RESTAURATION_POSTGRES.md`.
 
-Le modèle Prisma est encore appliqué en CI par `db push` et requiert des **migrations versionnées** avant tout usage institutionnel. Aucune commande de restauration de production n'est fournie dans le dépôt public.
+La CI de restauration applique les migrations versionnées avant la sauvegarde et contrôle le registre ainsi que le schéma après restauration. Les réglages de production relèvent de l’environnement institutionnel.
 
 ## Migrations Prisma versionnées — base fictive uniquement
 

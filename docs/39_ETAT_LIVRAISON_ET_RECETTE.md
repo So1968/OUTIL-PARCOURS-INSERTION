@@ -1,5 +1,7 @@
 # État de livraison et passage en recette — 22 octobre 2026
 
+> Photographie du 22 octobre 2026. Pour les écrans et les services intégrés depuis, consulter [l’état de la branche principale](../README.md) et [l’index des contrats de recette](INDEX.md).
+
 ## Statut de référence
 
 **Le logiciel n'est PAS prêt pour une exploitation avec les données réelles de bénéficiaires.** Le dépôt reste public. Les évolutions de cette journée sont des composants sécurisés **testés avec des données fictives** ; elles ne remplacent ni une homologation ni une mise en production ARTAG.

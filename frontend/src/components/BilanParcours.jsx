@@ -7,6 +7,12 @@ function dateLocale(date) {
   return [String(date.getFullYear()).padStart(4, "0"), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
 }
 
+function dateValide(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T12:00:00");
+  return Number.isFinite(parsed.getTime()) && dateLocale(parsed) === value;
+}
+
 function afficherDate(date) {
   return date ? date.split("-").reverse().join("/") : "";
 }
@@ -41,14 +47,15 @@ export function BilanParcours({ row, journal, ajouter, styles: s }) {
   const intensite = row.Intensité || row.Intensite || "";
   const parcours = parcoursAffiche(libelle);
   const classique = intensite.trim().toLowerCase() === "classique";
+  const correspondanceProvisoire = libelle.trim().toLocaleLowerCase("fr") === "itinéraire activité";
   const semaines = classique && parcours ? (parcours === "Parcours social" ? 10 : 7) : "";
   const rythme = delai || semaines;
   const traces = relais ? journal.filter(item => item.date >= relais && item.date <= date) : [];
-  const dates = traces.filter(item => item.type === typePresentiel).map(item => item.date);
-  if (dernierSaisi && dernierSaisi >= relais && dernierSaisi <= date) dates.push(dernierSaisi);
+  const dates = traces.filter(item => item.type === typePresentiel && dateValide(item.date)).map(item => item.date);
+  if (dateValide(dernierSaisi) && dernierSaisi >= relais && dernierSaisi <= date) dates.push(dernierSaisi);
   const dernier = dates.sort().at(-1) || "";
   let cible = "";
-  if (relais && dernier && rythme > 0 && rythme <= 52) {
+  if (dateValide(relais) && dateValide(date) && relais <= date && dernier && Number.isInteger(Number(rythme)) && rythme > 0 && rythme <= 52) {
     const jour = new Date(dernier + "T12:00:00");
     jour.setDate(jour.getDate() + 7 * Number(rythme));
     cible = dateLocale(jour);
@@ -56,8 +63,15 @@ export function BilanParcours({ row, journal, ajouter, styles: s }) {
 
   function enregistrer(event) {
     event.preventDefault();
-    if (!situation.trim() || !suite.trim()) {
-      setMessage("Précise la situation actuelle et la prochaine démarche.");
+    if (!dateValide(relais) || !dateValide(date) || relais > date || date > aujourdHui ||
+        (dernierSaisi && (!dateValide(dernierSaisi) || dernierSaisi < relais || dernierSaisi > date)) ||
+        (confirmation && (!dateValide(confirmation) || confirmation < date)) ||
+        (delai && (!Number.isInteger(Number(delai)) || Number(delai) < 1 || Number(delai) > 52))) {
+      setMessage("Vérifie les dates et l’intervalle indicatif avant l’enregistrement.");
+      return;
+    }
+    if (!lecture || !situation.trim() || !suite.trim()) {
+      setMessage("Précise la situation actuelle, l’appréciation du parcours et la prochaine démarche.");
       return;
     }
     const bilan = { relais, dernier, situation: situation.trim(), avis: avis.trim(), lecture, suite: suite.trim(),
@@ -82,6 +96,7 @@ export function BilanParcours({ row, journal, ajouter, styles: s }) {
     <p style={s.label}>Suivi du parcours Insertis</p>
     <h2 style={s.h2}>{parcours || libelle || "Parcours à préciser"}</h2>
     <p style={s.info}>Libellé Insertis : {libelle || "à renseigner"} · Intensité : {intensite || "à renseigner"}</p>
+    {correspondanceProvisoire && <p style={s.info}>Correspondance de travail à valider : le libellé original Insertis reste la référence. Le rythme proposé n’est pas une obligation institutionnelle.</p>}
     {precedent && <div style={s.cardSoft}><strong>Dernier bilan enregistré</strong>
       <p>{precedent.situation}</p><p>{precedent.lecture} · {precedent.suite}</p>
       {precedent.confirmation && <p>Rendez-vous convenu lors de ce bilan : {afficherDate(precedent.confirmation)}</p>}
@@ -106,7 +121,7 @@ export function BilanParcours({ row, journal, ajouter, styles: s }) {
         <label style={s.field}>Dernier présentiel réalisé, si connu hors journal<input style={s.input} type="date" min={relais} max={date} value={dernierSaisi} onChange={e => setDernierSaisi(e.target.value)} /></label>
         <label style={s.field}>Intervalle indicatif en semaines<input style={s.input} type="number" min="1" max="52" value={delai} placeholder={semaines ? String(semaines) : "À convenir"} onChange={e => setDelai(e.target.value)} /></label>
       </div>
-      <p style={s.info}>{semaines ? `Repère de planning modifiable : ${semaines} semaines.` : "Choisir un rythme avec la personne."} Les contacts téléphoniques et les absences ne décalent pas ce repère.</p>
+      <p style={s.info}>{semaines ? `Hypothèse de planning modifiable : ${semaines} semaines (pas une échéance réglementaire).` : "Choisir un rythme avec la personne."} Les contacts téléphoniques et les absences ne décalent pas ce repère.</p>
       <p aria-live="polite">{cible ? `À proposer autour du ${afficherDate(cible)} · dernier présentiel le ${afficherDate(dernier)}.` : "La date indicative apparaît avec la prise de relais, un présentiel réalisé et un intervalle."}</p>
       {cible && cible < date && <p>Ce repère est déjà passé. Vérifie le journal et conviens d’une nouvelle date si besoin.</p>}
       <label style={s.field}>Date convenue avec la personne, si déjà fixée<input style={s.input} type="date" value={confirmation} min={date} onChange={e => setConfirmation(e.target.value)} /></label>

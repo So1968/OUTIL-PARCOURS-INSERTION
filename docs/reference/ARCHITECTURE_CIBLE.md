@@ -1,3 +1,5 @@
+> Cette arborescence décrit la cible de conception. Dans la branche principale, le [brief](PROJECT_BRIEF_CODEX.md), la [stack](STACK_RECOMMANDEE.md) et la [feuille de route](ROADMAP_TECHNIQUE.md) sont classés dans ce dossier. Le [guide du dépôt](../../README.md) présente les emplacements actuels.
+
 ARBORESCENCE DU PROJET
 
 artag-app/

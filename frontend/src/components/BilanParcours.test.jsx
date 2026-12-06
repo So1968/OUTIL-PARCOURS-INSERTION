@@ -43,3 +43,22 @@ describe("Bilan de parcours en démonstration", () => {
     expect(screen.getByText(/À proposer autour du 28.04.2025/)).toBeInTheDocument();
   });
 });
+
+describe("fiabilité de la saisie du bilan", () => {
+  it("conserve la saisie si le journal refuse l'enregistrement", () => {
+    const ajouter = ouvrir("Adaptée");
+    ajouter.mockReturnValue(false);
+    fireEvent.change(screen.getByLabelText(/Où en est/), {target:{value:"Situation fictive"}});
+    fireEvent.change(screen.getByLabelText(/convient-il/), {target:{value:"Rythme à revoir"}});
+    fireEvent.change(screen.getByLabelText(/Quelle prochaine/), {target:{value:"Action fictive"}});
+    fireEvent.click(screen.getByRole("button",{name:/Enregistrer le bilan/}));
+    expect(screen.getByRole("status")).toHaveTextContent(/Enregistrement impossible/);
+    expect(screen.getByLabelText(/Où en est/)).toHaveValue("Situation fictive");
+  });
+
+  it("présente explicitement le rythme comme une hypothèse non réglementaire", () => {
+    ouvrir("Classique");
+    expect(screen.getByText(/Hypothèse de planning modifiable/)).toBeInTheDocument();
+    expect(screen.getByText(/Correspondance de travail à valider/)).toBeInTheDocument();
+  });
+});

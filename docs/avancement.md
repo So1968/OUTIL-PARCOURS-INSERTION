@@ -1,5 +1,22 @@
 # Avancement du projet — Outil ARTAG
 
+## 2026-12-06 — Fiabilisation de la démonstration et reprise du bilan
+
+- PR #98 intégrée après cinq contrôles réussis : protection des clés historiques, préremplissage sans écrasement, encodages CSV, confirmations d'écriture, de copie et de suppression. Voir [le lot de correctifs](70_FIABILISATION_STOCKAGE_IMPORTS_20261206.md).
+- Reprise du [bilan de parcours](71_BILAN_PARCOURS_DEMONSTRATION.md) sur la base de main fiabilisée, en démonstration seulement. Rythmes indicatifs et correspondances métier à valider ; aucune activation serveur ou connecteur.
+
+## 2026-12-06 — Consolidation des travaux récents
+
+- Point d'entrée unique : [reprise du développement](69_CONSOLIDATION_TRAVAUX_RECENTS_20261206.md). Il recense le bilan de parcours en PR #94, les sept constats de revue statique, les lots expérimentaux à isoler et les éléments locaux à récupérer.
+- Aucun code métier, connecteur, droit d'accès ni verrou de production modifié par ce rangement documentaire. Aucune donnée réelle ajoutée.
+- Priorité : fiabilisation des imports et des sauvegardes, puis bilan et suivi des parcours. Les règles institutionnelles restent à valider.
+
+## 2026-12-06 — Rangement de la branche principale
+
+- Le [guide d’accueil](../README.md) distingue le prototype local, les écrans reliés à l’API de recette et les conditions institutionnelles.
+- Le [sommaire thématique](INDEX.md) relie les spécifications, les notices, les contrats de recette et les documents de conception. Le brief, la feuille de route et la stack recommandée sont classés dans [reference/](reference/).
+- L’état de livraison du 22 octobre reste consultable à sa date. Les contrats [du socle autonomie](56_SOCLE_AUTONOMIE_VERSIONNE.md) jusqu’à [l’écran des entretiens et suites](68_ECRAN_ENTRETIENS_ET_SUITES.md) décrivent les lots intégrés le 5 et le 6 novembre.
+
 ## 2026-10-26 — Bloc identité minimal versionné
 
 - **Décidé :** préparer les quatre champs validés Nom, Prénom, Numéro Insertis et Âge sur le même dossier serveur identifié, sans valeur inventée, rapprochement automatique ou accès par délégation de notes.

@@ -122,17 +122,29 @@ export function TnsFicheMinutePage() {
   }
 
   function enregistrer() {
-    writeStorageJson(STORAGE_KEY, fiche);
+    if (!writeStorageJson(STORAGE_KEY, fiche)) {
+      setMessage("Enregistrement impossible. Ta saisie reste affichée ; ne ferme pas la fiche.");
+      return;
+    }
     setMessage("Fiche conservée dans ce navigateur.");
   }
 
-  function copier(texte, libelle) {
-    navigator.clipboard.writeText(texte);
-    setMessage(`${libelle} copié.`);
+  async function copier(texte, libelle) {
+    setMessage("");
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("PRESSE_PAPIERS_INDISPONIBLE");
+      await navigator.clipboard.writeText(texte);
+      setMessage(`${libelle} copié.`);
+    } catch {
+      setMessage("Copie impossible : sélectionne le texte manuellement.");
+    }
   }
 
   function vider() {
-    removeStorageItem(STORAGE_KEY);
+    if (!removeStorageItem(STORAGE_KEY)) {
+      setMessage("Suppression impossible. La fiche peut rester enregistrée dans ce navigateur.");
+      return;
+    }
     setFiche(ficheVide);
     setMessage("Fiche remise à zéro.");
   }
@@ -206,7 +218,7 @@ export function TnsFicheMinutePage() {
             <button style={s.mainButton} type="button" onClick={() => copier(noteSociale, "Version Mon Suivi Social")}>Copier Mon Suivi Social</button>
             <button style={s.button} type="button" onClick={enregistrer}>Enregistrer localement</button>
             <button style={s.button} type="button" onClick={vider}>Remettre à zéro</button>
-            {message && <p style={s.message}>{message}</p>}
+            {message && <p role="status" style={s.message}>{message}</p>}
           </div>
         </section>
 

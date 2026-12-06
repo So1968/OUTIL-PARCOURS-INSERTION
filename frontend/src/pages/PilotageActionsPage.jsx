@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { parseCsv as parserCsv } from "../lib/csv";
-import { analyserImportDossiers } from "../lib/importDossiers";
+import { decodeCsv, parseCsv as parserCsv } from "../lib/csv";
+import { analyserImportDossiers, completerSuiviSansEcraser } from "../lib/importDossiers";
 import { readStorageJson as lireJson, removeStorageItem, writeStorageJson } from "../lib/storage";
 
 const STORAGE_ROWS = "artag-pilotage-actions-rows-v1";
@@ -462,13 +462,31 @@ export function PilotageActionsPage() {
 
     const reader = new FileReader();
     reader.onload = () => {
-      const lignes = parserCsv(String(reader.result || ""));
+      let lignes;
+      try {
+        lignes = parserCsv(decodeCsv(reader.result));
+      } catch {
+        setMessage("Encodage ou format CSV non reconnu. La file active reste inchangée.");
+        return;
+      }
       if (!lignes.length) {
         setMessage("Le fichier n’a pas été reconnu comme CSV exploitable. Essayer un export CSV Insertis.");
         return;
       }
 
-      const controle = analyserImportDossiers(lignes, rows);
+      // Inclure les dossiers sortis de la file et les écrits rattachés,
+      // pour ne pas rendre un historique inaccessible par changement de clé.
+      const historicKeys = [
+        ...Object.keys(actions),
+        ...[
+          "artag-pilotage-actions-journal-v1",
+          "artag-pilotage-interventions-brouillons-v2",
+          "artag-pilotage-autonomie-socle-v1",
+          "artag-taches-entretien-demo-v1",
+        ].flatMap(key => Object.keys(lireJson(key, {}) || {})),
+        ...documents.map(doc => doc.dossierId),
+      ];
+      const controle = analyserImportDossiers(lignes, rows, historicKeys);
       if (!controle.ok) {
         setMessage(controle.message);
         return;
@@ -483,19 +501,14 @@ export function PilotageActionsPage() {
 
       // Garder les actions d'anciens dossiers pour permettre leur récupération
       // après un nouvel import. Aucune suppression silencieuse d'actions.
-      const nextActions = { ...actions };
-      lignes.forEach((row, index) => {
-        const id = idDossier(row, index);
-        const existante = { ...actionVide(), ...(actions[id] || {}) };
-        nextActions[id] = dejaTravaille(existante) ? existante : { ...actionVide(), ...propositionAutomatique(row) };
-      });
+      const nextActions = completerSuiviSansEcraser(lignes, actions, { idDossier, actionVide, dejaTravaille, propositionAutomatique });
 
       if (!enregistrerRows(lignes, nextActions)) return;
       setMessage(`${lignes.length} dossiers importés (${controle.newInImport} nouveau(x), ${controle.missingFromImport} absent(s) du CSV). Actions préexistantes conservées.`);
     };
 
     reader.onerror = () => setMessage("Lecture du CSV impossible. La file active reste inchangée.");
-    reader.readAsText(fichier, "windows-1252");
+    reader.readAsArrayBuffer(fichier);
   }
 
   function creerDossierManuel() {
@@ -552,12 +565,7 @@ export function PilotageActionsPage() {
       setMessage("Importer un CSV ou créer un dossier manuel avant d’automatiser.");
       return;
     }
-    const next = { ...actions };
-    rows.forEach((row, index) => {
-      const id = idDossier(row, index);
-      const actuelle = { ...actionVide(), ...(next[id] || {}) };
-      if (!dejaTravaille(actuelle) || !actuelle.prochaineAction) next[id] = { ...actuelle, ...propositionAutomatique(row) };
-    });
+    const next = completerSuiviSansEcraser(rows, actions, { idDossier, actionVide, dejaTravaille, propositionAutomatique });
     if (enregistrer(next)) {
       setMessage("Les lignes vides ont été préremplies. La file se reclasse automatiquement.");
     }
@@ -568,13 +576,9 @@ export function PilotageActionsPage() {
       setMessage("Importer un CSV ou créer un dossier manuel avant de recalculer.");
       return;
     }
-    if (!window.confirm("Recalculer toute la file va remplacer les priorités, actions et vigilances actuelles. Continuer ?")) return;
-    const next = { ...actions };
-    rows.forEach((row, index) => {
-      next[idDossier(row, index)] = { ...actionVide(), ...propositionAutomatique(row) };
-    });
+    const next = completerSuiviSansEcraser(rows, actions, { idDossier, actionVide, dejaTravaille, propositionAutomatique });
     if (enregistrer(next)) {
-      setMessage("Toute la file a été recalculée et reclassée automatiquement.");
+      setMessage("File reclassée : seules les lignes non travaillées ont été préremplies. Les suivis existants sont conservés.");
     }
   }
 
@@ -675,7 +679,7 @@ export function PilotageActionsPage() {
               >
                 <option value="">Choisir...</option>
                 <option value="vides">Préremplir les lignes vides</option>
-                <option value="tout">Recalculer toute la file active</option>
+                <option value="tout">Reclasser sans écraser le suivi</option>
               </select>
             </label>
             <div>
