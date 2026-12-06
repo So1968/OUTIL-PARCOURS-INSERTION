@@ -123,3 +123,20 @@ test("si le journal échoue, la lecture est bloquée au lieu d'être déclarée 
   await assert.rejects(run(), /Base indisponible/);
   assert.equal(calls.audit.length, 1);
 });
+
+test("la session est résolue dans la transaction qui contrôle le dossier et journalise la lecture", async () => {
+  let transactionSeen = false;
+  const { run, calls } = fixture({
+    resolveSubject: async (session, tx, instant) => {
+      assert.equal(session.serverOnly, "fictif");
+      assert.equal(typeof tx.userAccount.findUnique, "function");
+      assert.equal(typeof tx.auditEvent.create, "function");
+      assert.equal(instant, now);
+      transactionSeen = true;
+      return userId;
+    },
+  });
+  assert.equal((await run()).id, caseId);
+  assert.equal(transactionSeen, true);
+  assert.equal(calls.audit.length, 1);
+});

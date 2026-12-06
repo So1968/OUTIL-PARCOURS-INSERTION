@@ -70,8 +70,9 @@ export function createApp({
           db: privateDb,
           caseId: req.params.caseId,
           session: req.headers.cookie,
-          resolveVerifiedSubject: (cookieHeader) => resolveSessionUserId({
-            db: privateDb, cookieHeader,
+          now: clock(),
+          resolveVerifiedSubject: (cookieHeader, tx, now) => resolveSessionUserId({
+            db: tx, cookieHeader, now,
           }),
         });
         return res.status(200).json(overview);
