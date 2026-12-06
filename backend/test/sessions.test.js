@@ -51,3 +51,19 @@ test("les cookies dupliqués, faux rôles et comptes inactifs sont refusés", as
   assert.equal(await resolveSessionUserId({ db: fixture().db, cookieHeader: "" }), null);
   await assert.rejects(issueSession({ db: fixture(false).db, userId }), /SESSION_REFUSEE/);
 });
+
+test("l'émission est transactionnelle et refuse une date invalide", async () => {
+  const { db } = fixture();
+  const transaction = db.$transaction;
+  let isolation;
+  db.$transaction = (fn, options) => {
+    isolation = options?.isolationLevel;
+    return transaction(fn);
+  };
+  await issueSession({ db, userId, now });
+  assert.equal(isolation, "Serializable");
+  await assert.rejects(issueSession({ db, userId, now: new Date("invalid") }), /SESSION_REFUSEE/);
+  const cookie = `${COOKIE_NAME}=${"a".repeat(64)}`;
+  assert.equal(await resolveSessionUserId({ db, cookieHeader: cookie, now: new Date("invalid") }), null);
+  assert.equal(await revokeSession({ db, cookieHeader: cookie, now: new Date("invalid") }), false);
+});

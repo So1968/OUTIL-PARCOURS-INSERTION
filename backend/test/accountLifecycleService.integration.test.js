@@ -33,6 +33,10 @@ test("PostgreSQL : désactivation et révocation atomiques, acteur serveur véri
       approvalReference: "",
     }), AccountLifecycleDenied);
     assert.equal((await db.userAccount.findUnique({ where: { id: targetId } })).enabled, true);
+    await assert.rejects(disableAccountAndRevokeSessions({
+      db, administratorCookie: cookie(adminToken), targetUserId: adminId,
+      approvalReference: "APPROVAL-TEST-1",
+    }), AccountLifecycleDenied);
 
     const result = await disableAccountAndRevokeSessions({
       db, administratorCookie: cookie(adminToken), targetUserId: targetId,
@@ -42,6 +46,7 @@ test("PostgreSQL : désactivation et révocation atomiques, acteur serveur véri
     assert.equal((await db.userAccount.findUnique({ where: { id: targetId } })).enabled, false);
     assert.equal(await resolveSessionUserId({ db, cookieHeader: cookie(targetToken) }), null);
     assert.equal(await resolveSessionUserId({ db, cookieHeader: cookie(anotherToken) }), null);
+    await assert.rejects(issueSession({ db, userId: targetId }), /SESSION_REFUSEE/);
     assert.equal((await db.webSession.count({ where: { userId: targetId, revokedAt: null } })), 0);
     assert.equal((await db.webSession.count({ where: { userId: adminId, revokedAt: null } })), 1);
     const events = await db.auditEvent.findMany({

@@ -26,20 +26,22 @@ export const CLEAR_COOKIE = `${COOKIE_NAME}=; Path=/; Secure; HttpOnly; SameSite
 // Cette méthode est exclusivement réservée au callback d'authentification
 // après validation cryptographique et attribution du compte par l'organisation.
 export async function issueSession({ db, userId, now = new Date() }) {
-  if (!db?.$transaction || typeof userId !== "string") throw new Error("SESSION_REFUSEE");
+  if (!db?.$transaction || typeof userId !== "string" || !(now instanceof Date) || !Number.isFinite(now.getTime())) {
+    throw new Error("SESSION_REFUSEE");
+  }
   const token = randomBytes(32).toString("hex");
   const expiresAt = new Date(now.getTime() + SESSION_DURATION_MS);
   await db.$transaction(async tx => {
     const user = await tx.userAccount.findUnique({ where: { id: userId }, select: { enabled: true } });
     if (!user?.enabled) throw new Error("SESSION_REFUSEE");
     await tx.webSession.create({ data: { userId, tokenDigest: digestToken(token), expiresAt } });
-  });
+  }, { isolationLevel: "Serializable" });
   return { token, expiresAt };
 }
 
 export async function resolveSessionUserId({ db, cookieHeader, now = new Date() }) {
   const digest = digestToken(cookieToken(cookieHeader));
-  if (!digest || !db?.webSession) return null;
+  if (!digest || !db?.webSession || !(now instanceof Date) || !Number.isFinite(now.getTime())) return null;
   const s = await db.webSession.findUnique({
     where: { tokenDigest: digest },
     select: { userId: true, expiresAt: true, revokedAt: true, user: { select: { enabled: true } } },
@@ -50,7 +52,7 @@ export async function resolveSessionUserId({ db, cookieHeader, now = new Date() 
 
 export async function revokeSession({ db, cookieHeader, now = new Date() }) {
   const digest = digestToken(cookieToken(cookieHeader));
-  if (!digest) return false;
+  if (!digest || !db?.webSession || !(now instanceof Date) || !Number.isFinite(now.getTime())) return false;
   const result = await db.webSession.updateMany({
     where: { tokenDigest: digest, revokedAt: null }, data: { revokedAt: now },
   });

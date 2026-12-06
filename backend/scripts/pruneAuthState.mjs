@@ -1,24 +1,22 @@
-import { PrismaClient } from "@prisma/client";
+import { parseAuthMaintenanceOptions } from "../src/authMaintenanceCli.js";
 import { inspectAuthState, pruneAuthState } from "../src/authMaintenance.js";
 
-// Toujours lecture seule par défaut ; aucun secret, identifiant ni dossier
-// n'est affiché. Exécution explicite en environnement de recette privé.
-if (process.env.NODE_ENV === "production") {
-  throw new Error("Purge non autorisée en mode production sans procédure ARTAG validée.");
-}
-if (!process.env.DATABASE_URL?.trim()) throw new Error("DATABASE_URL requise.");
-const apply = process.argv.includes("--apply");
-if (apply && process.env.ARTAG_CONFIRM_AUTH_PRUNE !== "1") {
-  throw new Error("Pour appliquer la purge, confirmation ARTAG_CONFIRM_AUTH_PRUNE=1 requise.");
-}
-if (process.argv.some(arg => !["--apply", "--dry-run"].includes(arg))) {
-  throw new Error("Option invalide : --dry-run (défaut) ou --apply.");
+async function run() {
+  // process.argv contient aussi l'exécutable et le chemin du programme.
+  const { apply } = parseAuthMaintenanceOptions(process.argv.slice(2), process.env);
+  const { PrismaClient } = await import("@prisma/client");
+  const db = new PrismaClient();
+  try {
+    const result = apply ? await pruneAuthState({ db }) : await inspectAuthState({ db });
+    process.stdout.write(JSON.stringify(result) + "\n");
+  } finally {
+    await db.$disconnect();
+  }
 }
 
-const db = new PrismaClient();
-try {
-  const result = apply ? await pruneAuthState({ db }) : await inspectAuthState({ db });
-  process.stdout.write(JSON.stringify(result) + "\n");
-} finally {
-  await db.$disconnect();
-}
+run().catch(() => {
+  // Les erreurs du pilote peuvent contenir des URL ou des identifiants :
+  // ne jamais les afficher dans les journaux d'exploitation.
+  process.stderr.write("Maintenance des sessions non confirmée. Vérifier les options, les verrous de recette et la connexion autorisée.\n");
+  process.exitCode = 1;
+});
