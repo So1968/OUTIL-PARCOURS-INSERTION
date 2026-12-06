@@ -5,6 +5,7 @@
 - Pour savoir ce que permet la version intégrée, ouvrir [le guide de `main`](../README.md).
 - Pour comprendre l’accompagnement attendu, lire la [boussole du projet](00_BOUSSOLE_PROJET_ARTAG.md), puis le [dossier unique et la notion de parcours](35_DOSSIER_UNIQUE_ET_NOTION_DE_PARCOURS.md).
 - Pour préparer un changement, consulter la [règle absolue](00_REGLE_ABSOLUE.md), l’[ordre de travail](23_ORDRE_DE_TRAVAIL.md) et le [plan de développement](48_PLAN_AGENT_DEVELOPPEMENT.md).
+- Pour reprendre le chantier actuel, ouvrir le [point de reprise du 6 décembre 2026](69_CONSOLIDATION_TRAVAUX_RECENTS_20261206.md), qui distingue le code intégré, les travaux en attente et les anomalies à corriger.
 - Pour dater une décision, ouvrir le [journal d’avancement](avancement.md). L’[état de livraison du 22 octobre 2026](39_ETAT_LIVRAISON_ET_RECETTE.md) est un point historique.
 
 ## Grandes familles documentaires

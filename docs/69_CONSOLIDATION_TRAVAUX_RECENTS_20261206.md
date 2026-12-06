@@ -8,7 +8,7 @@ Ce document rassemble les décisions et travaux techniques retrouvés. Il ne con
 - [PR #96](https://github.com/So1968/OUTIL-PARCOURS-INSERTION/pull/96) : rangement documentaire intégré le 6 décembre ; voir [l'index](INDEX.md) et le [README](../README.md).
 - [PR #70](https://github.com/So1968/OUTIL-PARCOURS-INSERTION/pull/70), intégrée : entretiens datés et suites à donner confirmées, avec protection contre les doublons.
 - Les PR #59–66 et #68–70 couvrent notamment les synthèses versionnées, la continuité, le bureau Focus, les tâches, la relation d'aide réservée et les entretiens. Se reporter à l'index pour les contrats détaillés.
-- Ce dépôt est public. La présence d'un prototype ou de tests ne vaut pas autorisation de traitement des dossiers réels.
+- La confidentialité est obligatoire quelle que soit la visibilité du dépôt GitHub. La présence d'un prototype ou de tests ne vaut pas autorisation de traitement des dossiers réels.
 
 ## 2. Travaux du 1er et du 2 décembre : suivi du parcours Insertis
 
@@ -55,12 +55,17 @@ Objectif : outil opérationnel complémentaire à Insertis ; éviter les ressais
 
 ## 4. Correctifs à vérifier et reproduire avant intégration
 
-Signalements issus du précédent audit du 6 décembre, non retestés dans cette consolidation :
+Constats de revue statique du commit de référence (6 décembre), à reproduire par des tests fictifs avant correction :
 1. Réimport CSV dont le numéro de dossier ne diffère que par la casse : une action existante peut être masquée. Reproduire sur identifiants fictifs ; préserver les actions ou signaler le conflit.
 2. Sauvegarde TNS : message de réussite possible malgré échec de sauvegarde. Tester le chemin d'erreur et l'absence de faux succès.
 3. Copie : message de réussite possible malgré refus du presse-papiers. Tester l'échec réel de l'API et afficher un message approprié.
 
-Les résultats de tests annoncés lors des travaux précédents (252 tests interface et 125 serveur pour main ; 255 tests interface pour le lot bilan) sont historiques, non réexécutés ici. Ils ne constituent pas une nouvelle preuve de recette.
+4. Stockage indisponible : `storage.js` retourne parfois `true` quand `getStorage()` est nul. Tester écriture et suppression sans stockage accessible.
+5. Recalcul global de la file : `PilotageActionsPage.jsx` reconstruit les actions à partir des valeurs par défaut après confirmation ; protéger les décisions professionnelles, les échéances et les statuts existants.
+6. Remise à zéro TNS : `TnsFicheMinutePage.jsx` ne vérifie pas le résultat de la suppression locale avant d'afficher la confirmation.
+7. Encodage CSV : `PilotageActionsPage.jsx` impose Windows-1252 ; tester UTF-8, BOM, accents et rejet propre des fichiers illisibles.
+
+Les cinq workflows GitHub du commit de référence ont réussi : [qualité](https://github.com/So1968/OUTIL-PARCOURS-INSERTION/actions/runs/47695867502), [backend](https://github.com/So1968/OUTIL-PARCOURS-INSERTION/actions/runs/47695867501), [restauration PostgreSQL](https://github.com/So1968/OUTIL-PARCOURS-INSERTION/actions/runs/47695867549), [CodeQL](https://github.com/So1968/OUTIL-PARCOURS-INSERTION/actions/runs/47695867527), [confidentialité](https://github.com/So1968/OUTIL-PARCOURS-INSERTION/actions/runs/47695867497). Ces succès ne valent pas reproduction des anomalies ni recette de production. Aucun test n'a été exécuté localement pendant cette revue.
 
 ## 5. Travaux GitHub non intégrés : ne pas fusionner en bloc
 
@@ -87,7 +92,7 @@ Reprendre les fichiers sur le poste de développement local ou depuis la sauvega
 
 1. Conserver main comme référence ; intégrer les présentes notes après revue documentaire.
 2. Reprendre la PR #94, comparer à main, revoir les critères métier et l'isolement démonstration/serveur.
-3. Corriger les trois défauts signalés et ajouter les tests de non-régression.
+3. Corriger les sept défauts signalés et ajouter les tests de non-régression.
 4. Récupérer les sources locales non publiées, contrôler la confidentialité, comparer et intégrer en petites PR.
 5. Formaliser les règles d'import et d'échéances, puis implémenter l'écran de suivi dans le mode approprié.
 6. Revoir séparément les prototypes IA/orchestration et les mises à jour de dépendances.
