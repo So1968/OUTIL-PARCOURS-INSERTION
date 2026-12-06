@@ -89,3 +89,7 @@ Le dépôt comporte désormais `prisma/migrations/20261023_initial_schema/migrat
 ## Inventaire de conservation (recette fictive uniquement)
 
 Voir [le périmètre de l'inventaire](../docs/73_INVENTAIRE_CONSERVATION_RECETTE.md). Avec le verrou de recette explicitement configuré, la commande `npm --prefix backend run retention:inspect -- --archives-before=2026-01-01` compte une cohorte d'archives antérieures à la date d'exemple (UTC), sans lire de contenu ni supprimer. Cette date n'est pas une règle de conservation. Aucune exécution sur une base réelle n'est autorisée.
+
+## Chiffrement applicatif — brique isolée de recette
+
+Le module `src/contentEncryption.js` expérimente des enveloppes authentifiées AES-256-GCM et la lecture de versions associées à des clés différentes. Les tests injectent exclusivement des clés aléatoires éphémères. Aucun service métier ne l'utilise encore ; aucun champ PostgreSQL n'est migré ni chiffré par ce lot. Voir [le périmètre et les prérequis](../docs/74_CHIFFREMENT_RECETTE.md). Le coffre de clés, les procédures de restauration et la migration devront être validés indépendamment.

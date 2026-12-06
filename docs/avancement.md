@@ -1,5 +1,10 @@
 # Avancement du projet — Outil ARTAG
 
+## 2026-12-06 — Cloisonnement et chiffrement
+
+- PR #102 intégrée après cinq contrôles réussis : contrôle de session et recette du cloisonnement.
+- Proposition d'une [brique cryptographique isolée](74_CHIFFREMENT_RECETTE.md), sans migration ni activation métier.
+
 ## 2026-12-06 — Maintenance et conservation
 
 - PR #100 intégrée après cinq contrôles réussis : fiabilisation de la maintenance des sessions en recette.
