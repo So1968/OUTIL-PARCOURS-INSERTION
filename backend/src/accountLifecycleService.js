@@ -20,10 +20,9 @@ export async function disableAccountAndRevokeSessions({
     || !(now instanceof Date) || Number.isNaN(now.getTime())) {
     throw new AccountLifecycleDenied();
   }
-  const actorId = await resolveSessionUserId({ db, cookieHeader: administratorCookie, now });
-  if (!actorId || actorId === targetUserId) throw new AccountLifecycleDenied();
-
   return db.$transaction(async tx => {
+    const actorId = await resolveSessionUserId({ db: tx, cookieHeader: administratorCookie, now });
+    if (!actorId || actorId === targetUserId) throw new AccountLifecycleDenied();
     const actor = await tx.userAccount.findUnique({
       where: { id: actorId }, select: { id: true, role: true, enabled: true },
     });

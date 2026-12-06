@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { authPruneCriteria, inspectAuthState, pruneAuthState } from "../src/authMaintenance.js";
 
 test("politique de purge : rétention contrôlée et refus d'une date invalide", () => {
@@ -37,6 +39,13 @@ test("PostgreSQL : purge explicite des sessions et OIDC expirés, sans toucher a
       { stateDigest: attemptOld, verifier:"fictif", nonce:"fictif", expiresAt: old },
       { stateDigest: attemptLive, verifier:"fictif", nonce:"fictif", expiresAt: live },
     ] });
+    // Exercice du véritable point d’entrée CLI sur la base fictive de CI.
+    const cli = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/pruneAuthState.mjs", import.meta.url)), "--dry-run"], {
+      env: { ...process.env, NODE_ENV: "test", ARTAG_PRIVATE_RECIPE_GATE: "1" }, encoding: "utf8", timeout: 15000,
+    });
+    assert.equal(cli.status, 0);
+    assert.equal(JSON.parse(cli.stdout).dryRun, true);
+    assert.ok(await db.webSession.findUnique({ where: { tokenDigest: oldDigest } }));
     // Ce test s'appuie sur la base éphémère de CI : les compteurs peuvent
     // inclure des états d'autres tests ; comparer l'existence par clé.
     const report = await inspectAuthState({ db, now });
