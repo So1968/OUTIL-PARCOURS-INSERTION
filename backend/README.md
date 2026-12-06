@@ -85,3 +85,7 @@ Le dépôt comporte désormais `prisma/migrations/20261023_initial_schema/migrat
 ## Numéro ARTAG versionné — préparation serveur
 
 `GET` et `PATCH /api/dossiers/:caseId/reference-artag` utilisent le verrou du module d'écritures partagées et la session serveur. Ce premier périmètre exige la référente titulaire du dossier non archivé ; une délégation de notes ne suffit pas. La correction exige CSRF, version attendue et motif, conserve ancienne/nouvelle référence dans `CaseReferenceRevision`, incrémente la version commune aux notes et écrit l'audit dans une transaction sérialisable. La lecture inclut un historique paginé et audité. Aucun numéro n'est généré ni aucun dossier créé. Pas de nouvel écran ni d'activation institutionnelle ; contrat et limites : [52_REFERENCE_ARTAG_VERSIONNEE.md](../docs/52_REFERENCE_ARTAG_VERSIONNEE.md).
+
+## Inventaire de conservation (recette fictive uniquement)
+
+Voir [le périmètre de l'inventaire](../docs/73_INVENTAIRE_CONSERVATION_RECETTE.md). Avec le verrou de recette explicitement configuré, la commande `npm --prefix backend run retention:inspect -- --archives-before=2026-01-01` compte une cohorte d'archives antérieures à la date d'exemple (UTC), sans lire de contenu ni supprimer. Cette date n'est pas une règle de conservation. Aucune exécution sur une base réelle n'est autorisée.

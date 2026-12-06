@@ -1,5 +1,10 @@
 # Avancement du projet — Outil ARTAG
 
+## 2026-12-06 — Maintenance et conservation
+
+- PR #100 intégrée après cinq contrôles réussis : fiabilisation de la maintenance des sessions en recette.
+- Proposition d'[inventaire de conservation en lecture seule](73_INVENTAIRE_CONSERVATION_RECETTE.md) : aucun seuil institutionnel ni suppression implémentés.
+
 ## 2026-12-06 — Suivi transversal des parcours
 
 - Bilan de parcours PR #94 intégré après cinq contrôles réussis. Proposition de [vue de lecture transversale](72_SUIVI_TRANSVERSAL_PARCOURS_DEMONSTRATION.md), en démonstration uniquement, sans écriture ni règle réglementaire ajoutée.
