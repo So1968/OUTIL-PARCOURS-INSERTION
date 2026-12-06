@@ -11,6 +11,7 @@ L’outil accompagne le suivi des parcours d’insertion et l’Appui TNS à l�
 
 Le serveur bloque le démarrage en production. Les liens ou brouillons pour Insertis et Mon Suivi Social préparent une saisie humaine. Une connexion institutionnelle à ces outils, à Outlook ou à OneDrive exige une autorisation et une recette dédiées.
 
+- Pour reprendre le développement, consulter le [point de reprise du 6 décembre 2026](docs/69_CONSOLIDATION_TRAVAUX_RECENTS_20261206.md) : travaux intégrés, bilan Insertis en attente, anomalies et lots suivants.
 - Pour comprendre les écrans et leurs règles, ouvrir [l’index des documents](docs/INDEX.md).
 - Pour suivre le dossier côté serveur, voir [la file active](docs/51_FILE_ACTIVE_SERVEUR.md), [les deux écrans de synthèse et de continuité](docs/59_ECRANS_BLOCS_COURTS.md) et [les entretiens et leurs suites](docs/68_ECRAN_ENTRETIENS_ET_SUITES.md).
 - Pour préparer les essais techniques, lire [la notice du backend](backend/README.md), [les migrations](docs/48_MIGRATIONS_PRISMA_VERSIONNEES.md) et [la recette de restauration](docs/47_RECETTE_RESTAURATION_POSTGRES.md).
@@ -98,6 +99,6 @@ Aucune partie du projet ne doit être modifiée hors des spécifications fournie
 
 ## Entretien du dépôt et confidentialité
 
-Ce dépôt est public. Les dossiers de bénéficiaires, les exports de travail, les documents confidentiels et les secrets d’accès restent dans les espaces autorisés par l’ARTAG. Le contrôle automatique de confidentialité recherche des chemins, extensions et motifs définis dans les fichiers suivis. Son résultat porte uniquement sur ce périmètre.
+Quelle que soit la visibilité du dépôt GitHub, les dossiers de bénéficiaires, les exports de travail, les documents confidentiels et les secrets d’accès restent dans les espaces autorisés par l’ARTAG. Le contrôle automatique de confidentialité recherche des chemins, extensions et motifs définis dans les fichiers suivis. Son résultat porte uniquement sur ce périmètre.
 
 Pour comparer une branche avec `main`, vérifier ses différences et sa demande de fusion, y compris lorsque le nom évoque un ancien lot. Le [suivi du tri des branches historiques](https://github.com/So1968/OUTIL-PARCOURS-INSERTION/issues/71) conserve les décisions à instruire. Les archives existantes utilisent notamment des tags sous `archive/20261022/`.

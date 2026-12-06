@@ -1,5 +1,11 @@
 # Avancement du projet — Outil ARTAG
 
+## 2026-12-06 — Consolidation des travaux récents
+
+- Point d'entrée unique : [reprise du développement](69_CONSOLIDATION_TRAVAUX_RECENTS_20261206.md). Il recense le bilan de parcours en PR #94, les sept constats de revue statique, les lots expérimentaux à isoler et les éléments locaux à récupérer.
+- Aucun code métier, connecteur, droit d'accès ni verrou de production modifié par ce rangement documentaire. Aucune donnée réelle ajoutée.
+- Priorité : fiabilisation des imports et des sauvegardes, puis bilan et suivi des parcours. Les règles institutionnelles restent à valider.
+
 ## 2026-12-06 — Rangement de la branche principale
 
 - Le [guide d’accueil](../README.md) distingue le prototype local, les écrans reliés à l’API de recette et les conditions institutionnelles.
