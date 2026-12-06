@@ -89,3 +89,11 @@ test("un indicateur agrégé ne doit pas permettre un accès individuel", () => 
   assert.equal(canReadAggregates(dir), true);
   assert.equal(may(dir, CAPABILITIES.SHARED_READ), false);
 });
+
+test("aucun rôle ne reçoit un accès individuel par son seul intitulé", () => {
+  for (const role of Object.values(ROLES)) {
+    for (const capability of Object.values(CAPABILITIES)) {
+      assert.equal(may(who(role,"non-affecte"),capability,base,{noteAuthorId:"non-affecte"}),false);
+    }
+  }
+});

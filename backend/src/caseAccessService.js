@@ -49,10 +49,10 @@ export function toPolicyDossier(record) {
 }
 
 /**
- * Prototype de couche de service, volontairement non branché aux routes HTTP.
+ * Couche de service de lecture des métadonnées de continuité.
  *
- * - resolveVerifiedSubject doit être fourni par un futur adaptateur SSO / session
- *   interne vérifié ; il retourne seulement l'identifiant technique utilisateur.
+ * - resolveVerifiedSubject est fourni par l'adaptateur serveur vérifié ;
+ *   il résout la session dans la transaction de lecture et d'audit.
  * - Le rôle et l'état actif proviennent de PostgreSQL, jamais du navigateur.
  * - Aucun texte de note ou champ nominatif n'est retourné.
  * - Une écriture du journal est obligatoire avant de retourner le résultat.
@@ -71,14 +71,14 @@ export async function readCaseOverview({
   if (!db || typeof db.$transaction !== "function") {
     throw new SecurityProviderUnavailable();
   }
-  const subject = await resolveVerifiedSubject(session);
-  if (typeof subject !== "string" || !UUID.test(subject) ||
-    typeof caseId !== "string" || !UUID.test(caseId) ||
+  if (typeof caseId !== "string" || !UUID.test(caseId) ||
     !(now instanceof Date) || Number.isNaN(now.getTime())) {
     throw new CaseAccessDenied();
   }
 
   return db.$transaction(async (tx) => {
+    const subject = await resolveVerifiedSubject(session, tx, now);
+    if (typeof subject !== "string" || !UUID.test(subject)) throw new CaseAccessDenied();
     const actor = await tx.userAccount.findUnique({
       where: { id: subject },
       select: { id: true, role: true, enabled: true },
