@@ -64,3 +64,15 @@ test("aucune sortie technique ne divulgue l'URL si la connexion échoue", () => 
   assert.equal(result.stdout, "");
   assert.doesNotMatch(result.stderr, /fake:fake|postgresql:\/\//);
 });
+
+test("la recette refuse les options de connexion supplémentaires et l'absence de clés", () => {
+  for (const env of [
+    {...base,DATABASE_URL:base.DATABASE_URL+"&schema=public",ARTAG_RECOVERY_KEYS_FILE:""},
+    {...base,ARTAG_RECOVERY_KEYS_FILE:""},
+  ]) {
+    const result = tryCommand(env);
+    assert.equal(result.status,1);
+    assert.equal(result.stdout,"");
+    assert.match(result.stderr,/Échec de la recette/);
+  }
+});
