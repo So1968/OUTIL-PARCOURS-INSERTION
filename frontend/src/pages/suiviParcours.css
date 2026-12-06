@@ -1,0 +1,13 @@
+.suivi-parcours__indicateurs,.suivi-parcours__filtres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.suivi-parcours__indicateurs>div{border:1px solid currentColor;border-radius:10px;padding:12px;display:grid;gap:4px}
+.suivi-parcours__indicateurs strong{font-size:1.55rem}
+.suivi-parcours__filtres label{display:grid;gap:6px;min-width:0;font-weight:600}
+.suivi-parcours__filtres input,.suivi-parcours__filtres select{max-width:100%;min-width:0;width:100%;padding:8px;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px}
+.suivi-parcours__filtres option{color:#443e37;background:#fffdf8}
+.suivi-parcours__commandes{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.suivi-parcours__table{overflow-x:auto;max-width:100%}
+.suivi-parcours__table table{border-collapse:collapse;width:100%;min-width:960px;font-size:.92rem}
+.suivi-parcours__table caption{text-align:left;padding:8px 0}
+.suivi-parcours__table td,.suivi-parcours__table th{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #9a9182;overflow-wrap:anywhere}
+.suivi-parcours__table small{display:block;margin-top:5px;font-weight:400}
+.suivi-parcours__action{min-width:180px;white-space:pre-line}
