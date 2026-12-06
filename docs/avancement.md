@@ -1,5 +1,10 @@
 # Avancement du projet — Outil ARTAG
 
+## 2026-12-06 — Fiabilisation de la démonstration et reprise du bilan
+
+- PR #98 intégrée après cinq contrôles réussis : protection des clés historiques, préremplissage sans écrasement, encodages CSV, confirmations d'écriture, de copie et de suppression. Voir [le lot de correctifs](70_FIABILISATION_STOCKAGE_IMPORTS_20261206.md).
+- Reprise du [bilan de parcours](71_BILAN_PARCOURS_DEMONSTRATION.md) sur la base de main fiabilisée, en démonstration seulement. Rythmes indicatifs et correspondances métier à valider ; aucune activation serveur ou connecteur.
+
 ## 2026-12-06 — Consolidation des travaux récents
 
 - Point d'entrée unique : [reprise du développement](69_CONSOLIDATION_TRAVAUX_RECENTS_20261206.md). Il recense le bilan de parcours en PR #94, les sept constats de revue statique, les lots expérimentaux à isoler et les éléments locaux à récupérer.

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BilanParcours, typePresentiel } from "../components/BilanParcours";
 import { Link, useParams } from "react-router-dom";
 import { readStorageJson as lireJson, writeStorageJson } from "../lib/storage";
 import { humanFileSize } from "../lib/documentInventory";
@@ -530,11 +531,12 @@ export function DossierPersonnePage() {
     }
   }
 
-  function ajouterEntreeJournal(type, texte, date = dateNote) {
+  function ajouterEntreeJournal(type, texte, date = dateNote, details = {}) {
     const contenu = String(texte || "").trim();
     if (!contenu) return false;
-    const entree = { id: crypto.randomUUID(), date, type, texte: contenu, createdAt: new Date().toISOString() };
-    const next = { ...journaux, [idCourant]: [entree, ...(journaux[idCourant] || [])] };
+    const entree = { ...details, id: crypto.randomUUID(), date, type, texte: contenu, createdAt: new Date().toISOString() };
+    const actuels = lireJson(STORAGE_JOURNAL, journaux);
+    const next = { ...actuels, [idCourant]: [entree, ...(actuels[idCourant] || [])] };
     if (!writeStorageJson(STORAGE_JOURNAL, next)) {
       setMessage("Journal non enregistré : stockage indisponible.");
       return false;
@@ -728,12 +730,14 @@ export function DossierPersonnePage() {
             </div>
             <div style={s.cardWarm}>
               <p style={s.label}>Lecture rapide</p>
-              <p style={s.info}><strong>Dernier contact :</strong> {derniereNote ? `${derniereNote.date} — ${derniereNote.type}` : "aucun journal pour le moment"}</p>
+              <p style={s.info}><strong>Dernière trace :</strong> {derniereNote ? `${derniereNote.date} — ${derniereNote.type}` : "aucun journal pour le moment"}</p>
               <p style={s.info}><strong>Autonomie :</strong> {bilanSocle.pointsAppui.length ? `${bilanSocle.pointsAppui.length} domaine(s) d’appui repéré(s)` : "à préciser si utile"}</p>
               <p style={s.info}><strong>Trace Insertis :</strong> {action.traceInsertis}</p>
             </div>
           </div>
         </section>
+
+        <BilanParcours key={idCourant} row={row} journal={journal} ajouter={ajouterEntreeJournal} styles={s} />
 
         <section style={s.card}>
           <p style={s.label}>Documents</p>
@@ -833,7 +837,7 @@ export function DossierPersonnePage() {
               <h3 style={s.h3}>Nouvelle trace rapide</h3>
               <div style={s.grid}>
                 <label style={s.field}>Date<input style={s.input} type="date" value={dateNote} onChange={(event) => setDateNote(event.target.value)} /></label>
-                <label style={s.field}>Type<select style={s.input} value={typeNote} onChange={(event) => setTypeNote(event.target.value)}><option>Contact</option><option>Administratif</option><option>Échéance</option><option>Vigilance</option><option>Partenaire</option><option>À reprendre</option></select></label>
+                <label style={s.field}>Type<select style={s.input} value={typeNote} onChange={(event) => setTypeNote(event.target.value)}><option>Contact</option><option>{typePresentiel}</option><option>Administratif</option><option>Échéance</option><option>Vigilance</option><option>Partenaire</option><option>À reprendre</option></select></label>
               </div>
               <label style={{ ...s.field, marginTop: "12px" }}>Note rapide<textarea style={s.textarea} value={nouvelleNote} onChange={(event) => setNouvelleNote(event.target.value)} placeholder="Noter l’essentiel tout de suite : échange, action faite, point à reprendre." /></label>
               <button style={s.mainButton} type="button" onClick={ajouterJournal}>Ajouter au journal</button>
