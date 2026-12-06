@@ -13,6 +13,8 @@
 
 - Pour les travaux de conservation, voir [l'inventaire technique en lecture seule](73_INVENTAIRE_CONSERVATION_RECETTE.md).
 
+- Pour le chiffrement, voir [la brique expérimentale de recette](74_CHIFFREMENT_RECETTE.md).
+
 ## Grandes familles documentaires
 
 ### Conception et architecture
