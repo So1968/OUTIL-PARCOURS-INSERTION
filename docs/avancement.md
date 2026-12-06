@@ -1,5 +1,11 @@
 # Avancement du projet — Outil ARTAG
 
+## 2026-12-06 — Rangement de la branche principale
+
+- Le [guide d’accueil](../README.md) distingue le prototype local, les écrans reliés à l’API de recette et les conditions institutionnelles.
+- Le [sommaire thématique](INDEX.md) relie les spécifications, les notices, les contrats de recette et les documents de conception. Le brief, la feuille de route et la stack recommandée sont classés dans [reference/](reference/).
+- L’état de livraison du 22 octobre reste consultable à sa date. Les contrats [du socle autonomie](56_SOCLE_AUTONOMIE_VERSIONNE.md) jusqu’à [l’écran des entretiens et suites](68_ECRAN_ENTRETIENS_ET_SUITES.md) décrivent les lots intégrés le 5 et le 6 novembre.
+
 ## 2026-10-26 — Bloc identité minimal versionné
 
 - **Décidé :** préparer les quatre champs validés Nom, Prénom, Numéro Insertis et Âge sur le même dossier serveur identifié, sans valeur inventée, rapprochement automatique ou accès par délégation de notes.
