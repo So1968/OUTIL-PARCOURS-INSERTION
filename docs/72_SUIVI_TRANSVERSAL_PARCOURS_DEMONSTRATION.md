@@ -1,0 +1,5 @@
+# Suivi transversal des parcours — démonstration
+
+Vue de lecture accessible depuis la file active, sans saisie en double, sans nouvelle clé de stockage et sans route en mode professionnel sécurisé. Le tableau reprend les libellés d'origine du CSV, le dernier bilan daté, la prise de relais et les présentiels identifiés depuis ce relais. Il distingue le repère proposé et la date convenue, et signale les repères à vérifier si un nouveau présentiel est intervenu, si le parcours/intensité a changé ou si la date est passée. Une date passée n'est pas une absence ni un manquement. Aucun rythme réglementaire n'est calculé.
+
+La prochaine action de la file active reste prioritaire sur le texte du dernier bilan. Les filtres portent sur le type, l'intensité, l'état du repère et le statut de l'action. Les dossiers sans clé stable ou avec doublon sont exclus et comptés, sans rapprochement approximatif. Aucune écriture ni export de données. Les dates initiales de parcours et d'intensité, leurs historiques et jalons CLI/IET restent à cadrer après validation des sources institutionnelles. Les tests sont exclusivement fictifs. L'accès aux dossiers réels reste interdit.

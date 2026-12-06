@@ -654,6 +654,7 @@ export function PilotageActionsPage() {
           <div>
             <p style={s.label}>Poste de pilotage</p>
             <h1 style={s.h1}>File active dynamique</h1>
+            <Link style={s.link} to="/pilotage-actions/suivi-parcours">Suivi des parcours</Link>
             <p style={s.intro}>
               Les personnes changent automatiquement de place selon l’urgence de traitement du dossier : priorité, vigilance, échéance, statut et trace Insertis.
             </p>

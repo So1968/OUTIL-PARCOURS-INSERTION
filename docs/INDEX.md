@@ -9,6 +9,8 @@
 - Pour les correctifs du 6 décembre, voir [fiabilisation des imports et du stockage](70_FIABILISATION_STOCKAGE_IMPORTS_20261206.md). Pour le bilan de parcours en démonstration, voir [le périmètre et les limites](71_BILAN_PARCOURS_DEMONSTRATION.md).
 - Pour dater une décision, ouvrir le [journal d’avancement](avancement.md). L’[état de livraison du 22 octobre 2026](39_ETAT_LIVRAISON_ET_RECETTE.md) est un point historique.
 
+- Pour le suivi transversal des parcours, voir [le tableau de démonstration et ses limites](72_SUIVI_TRANSVERSAL_PARCOURS_DEMONSTRATION.md).
+
 ## Grandes familles documentaires
 
 ### Conception et architecture

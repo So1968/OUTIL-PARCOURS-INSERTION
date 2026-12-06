@@ -40,6 +40,7 @@ const LectureGlobaleOptimiseePage = lazyNamed(
 );
 const ModuleDomainePage = lazyNamed(() => import("./pages/ModuleDomainePage"), "ModuleDomainePage");
 const ParcoursPage = lazyNamed(() => import("./pages/ParcoursPage"), "ParcoursPage");
+const SuiviParcoursPage = lazyNamed(() => import("./pages/SuiviParcoursPage"), "SuiviParcoursPage");
 const PilotageActionsPage = lazyNamed(() => import("./pages/PilotageActionsPage"), "PilotageActionsPage");
 const BureauTravailRoute = lazyNamed(() => import("./pages/BureauTravailRoute"), "BureauTravailRoute");
 const RendezVousSuiviPage = lazyNamed(() => import("./pages/RendezVousSuiviPage"), "RendezVousSuiviPage");
@@ -70,6 +71,7 @@ function AppRoutes() {
 
         <Route path="/evaluation-personne" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><EvaluationPersonnePage /></ProtectedPage>} />
         <Route path="/evaluation-personne/:dossierId" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><EvaluationPersonnePage /></ProtectedPage>} />
+        <Route path="/pilotage-actions/suivi-parcours" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><SuiviParcoursPage /></ProtectedPage>} />
         <Route path="/pilotage-actions" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><PilotageActionsPage /></ProtectedPage>} />
         <Route path="/bureau-quotidien" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><BureauTravailRoute /></ProtectedPage>} />
         <Route path="/pilotage-actions/dossier/:dossierId" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><DossierPersonnePage /></ProtectedPage>} />

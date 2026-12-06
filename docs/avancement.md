@@ -1,5 +1,9 @@
 # Avancement du projet — Outil ARTAG
 
+## 2026-12-06 — Suivi transversal des parcours
+
+- Bilan de parcours PR #94 intégré après cinq contrôles réussis. Proposition de [vue de lecture transversale](72_SUIVI_TRANSVERSAL_PARCOURS_DEMONSTRATION.md), en démonstration uniquement, sans écriture ni règle réglementaire ajoutée.
+
 ## 2026-12-06 — Fiabilisation de la démonstration et reprise du bilan
 
 - PR #98 intégrée après cinq contrôles réussis : protection des clés historiques, préremplissage sans écrasement, encodages CSV, confirmations d'écriture, de copie et de suppression. Voir [le lot de correctifs](70_FIABILISATION_STOCKAGE_IMPORTS_20261206.md).
