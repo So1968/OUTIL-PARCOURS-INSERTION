@@ -11,6 +11,8 @@
 
 - Pour le suivi transversal des parcours, voir [le tableau de démonstration et ses limites](72_SUIVI_TRANSVERSAL_PARCOURS_DEMONSTRATION.md).
 
+- Pour les travaux de conservation, voir [l'inventaire technique en lecture seule](73_INVENTAIRE_CONSERVATION_RECETTE.md).
+
 ## Grandes familles documentaires
 
 ### Conception et architecture

@@ -10,6 +10,7 @@
     "db:validate": "prisma validate --schema prisma/schema.prisma",
     "db:generate": "prisma generate --schema prisma/schema.prisma",
     "auth:prune": "node scripts/pruneAuthState.mjs",
+    "retention:inspect": "node scripts/inspectRetention.mjs",
     "db:migrate:ci": "node scripts/ciMigrate.mjs"
   },
   "dependencies": {
