@@ -525,8 +525,9 @@ export function DossierPersonnePage() {
   }
 
   function appliquerSuggestion() {
-    enregistrerAction({ ...action, priorite: suggestion.priorite, vigilance: suggestion.vigilance });
-    setMessage("Suggestion appliquée à la priorité et à la vigilance.");
+    if (enregistrerAction({ ...action, priorite: suggestion.priorite, vigilance: suggestion.vigilance })) {
+      setMessage("Suggestion appliquée à la priorité et à la vigilance.");
+    }
   }
 
   function ajouterEntreeJournal(type, texte, date = dateNote) {

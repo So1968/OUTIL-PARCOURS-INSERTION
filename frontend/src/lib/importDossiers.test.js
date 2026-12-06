@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyserImportDossiers, identifiantImport } from "./importDossiers";
+import { analyserImportDossiers, identifiantImport, completerSuiviSansEcraser } from "./importDossiers";
 
 const dossier = (id) => ({ "Numéro Insertis": id, Nom: "FICTIF", Prénom: "Exemple" });
 
@@ -43,5 +43,41 @@ describe("import de la file active (données fictives)", () => {
     expect(analyserImportDossiers([]).ok).toBe(false);
     analyserImportDossiers(rows, [dossier("B-1")]);
     expect(JSON.stringify(rows)).toBe(snapshot);
+  });
+});
+
+describe("continuité des clés de dossier", () => {
+  it("refuse un changement de casse sans modifier les données existantes", () => {
+    const previous = [dossier("ABC-1")];
+    const snapshot = JSON.stringify(previous);
+    expect(analyserImportDossiers([dossier("abc-1")], previous)).toMatchObject({ ok: false });
+    expect(JSON.stringify(previous)).toBe(snapshot);
+  });
+
+  it("protège aussi les clés de dossiers absents de la file active", () => {
+    expect(analyserImportDossiers([dossier("abc-1")], [], ["ABC-1"]).ok).toBe(false);
+    expect(analyserImportDossiers([dossier("ABC-1")], [], ["ABC-1"]).ok).toBe(true);
+    expect(analyserImportDossiers([dossier("ABC-1")], [], ["ABC-1", "abc-1"]).ok).toBe(false);
+    expect(analyserImportDossiers([dossier("ABC-1")], [], [" ABC-1 "]).ok).toBe(false);
+  });
+
+  it("ne remplace ni un dossier travaillé sans action ni un historique absent de la file", () => {
+    const actions = {
+      "A-1": { statut: "Reporté", prochaineAction: "", note: "Note fictive" },
+      "A-2": { statut: "Fait", prochaineAction: "Action fictive", echeance: "2026-12-10" },
+      "A-4": { statut: "À faire", note: "Historique fictif" },
+    };
+    const snapshot = JSON.stringify(actions);
+    const result = completerSuiviSansEcraser([dossier("A-1"), dossier("A-2"), dossier("A-3")], actions, {
+      idDossier: identifiantImport,
+      actionVide: () => ({ statut: "À faire", prochaineAction: "", note: "" }),
+      dejaTravaille: (action) => action.statut !== "À faire" || Boolean(action.prochaineAction || action.note),
+      propositionAutomatique: () => ({ statut: "À faire", prochaineAction: "Proposition fictive" }),
+    });
+    expect(result["A-1"]).toEqual(actions["A-1"]);
+    expect(result["A-2"]).toEqual(actions["A-2"]);
+    expect(result["A-4"]).toEqual(actions["A-4"]);
+    expect(result["A-3"].prochaineAction).toBe("Proposition fictive");
+    expect(JSON.stringify(actions)).toBe(snapshot);
   });
 });

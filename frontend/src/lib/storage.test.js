@@ -30,6 +30,30 @@ describe("stockage local sécurisé", () => {
     expect(readStorageItem("role", "aucun")).toBe("aucun");
   });
 
+  it("ne confirme ni écriture ni suppression si le stockage est inaccessible", () => {
+    const spy = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("Accès refusé", "SecurityError");
+    });
+    try {
+      expect(writeStorageItem("test", "valeur")).toBe(false);
+      expect(writeStorageJson("test", {})).toBe(false);
+      expect(removeStorageItem("test")).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("ne confirme pas une suppression refusée", () => {
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new DOMException("Accès refusé", "SecurityError");
+    });
+    try {
+      expect(removeStorageItem("test")).toBe(false);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it("ne bloque pas l’application si le stockage refuse une écriture", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("Quota dépassé", "QuotaExceededError");

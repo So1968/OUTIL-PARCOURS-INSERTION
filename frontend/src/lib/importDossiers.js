@@ -12,7 +12,7 @@ export function identifiantImport(row) {
   return "";
 }
 
-export function analyserImportDossiers(rows, existingRows = []) {
+export function analyserImportDossiers(rows, existingRows = [], knownKeys = []) {
   if (!Array.isArray(rows) || rows.length === 0) {
     return { ok: false, message: "Aucune ligne exploitable dans le fichier CSV." };
   }
@@ -40,6 +40,28 @@ export function analyserImportDossiers(rows, existingRows = []) {
     };
   }
 
+  // Les anciennes clés restent la référence de tous les écrits locaux.
+  // Une correspondance normalisée mais non exacte est bloquée, pas migrée
+  // silencieusement : une révision des identifiants requiert une recette dédiée.
+  const historicalKeys = new Map();
+  for (const id of [...existingRows.map(identifiantImport), ...knownKeys]) {
+    if (typeof id !== "string" || !id.trim()) continue;
+    const canonical = id.trim().toLocaleUpperCase("fr-FR");
+    const variants = historicalKeys.get(canonical) || new Set();
+    variants.add(id);
+    historicalKeys.set(canonical, variants);
+  }
+  const conflicts = ids.filter((id) => {
+    const variants = historicalKeys.get(id.toLocaleUpperCase("fr-FR"));
+    return variants && (variants.size !== 1 || !variants.has(id));
+  }).length;
+  if (conflicts) {
+    return {
+      ok: false,
+      message: `Import refusé : ${conflicts} identifiant(s) diffèrent des clés historiques (casse ou espaces). Vérifie les numéros dans le CSV ; la file et le suivi restent inchangés.`,
+    };
+  }
+
   const previous = new Set(
     existingRows.map(identifiantImport).filter(Boolean).map((id) => id.toLocaleUpperCase("fr-FR")),
   );
@@ -54,4 +76,17 @@ export function analyserImportDossiers(rows, existingRows = []) {
     missingFromImport,
     alreadyPresent: incoming.size - newInImport,
   };
+}
+
+// Le préremplissage n'écrase aucun suivi déjà travaillé, même sans action.
+export function completerSuiviSansEcraser(rows, actions, { idDossier, actionVide, dejaTravaille, propositionAutomatique }) {
+  const ajouts = [];
+  rows.forEach((row, index) => {
+    const id = idDossier(row, index);
+    const existante = { ...actionVide(), ...(Object.hasOwn(actions, id) ? actions[id] : {}) };
+    if (!dejaTravaille(existante)) {
+      ajouts.push([id, { ...existante, ...propositionAutomatique(row) }]);
+    }
+  });
+  return { ...actions, ...Object.fromEntries(ajouts) };
 }
