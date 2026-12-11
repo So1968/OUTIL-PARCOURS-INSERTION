@@ -460,6 +460,19 @@ export function PilotageActionsPage() {
     const fichier = event.target.files?.[0];
     if (!fichier) return;
 
+    // La démonstration persiste dans le navigateur, sans coffre de données professionnelles.
+    // Refuser avant lecture un fichier que l'utilisateur n'atteste pas être fictif.
+    if (!window.confirm(
+      "MODE DÉMONSTRATION — DONNÉES FICTIVES UNIQUEMENT.\n\n"
+      + "Le CSV sera conservé dans le stockage local du navigateur, sans chiffrement applicatif. "
+      + "N'importe aucun export nominatif Insertis ni dossier professionnel réel.\n\n"
+      + "Confirmes-tu que ce fichier contient exclusivement des données fictives ?",
+    )) {
+      event.target.value = "";
+      setMessage("Import annulé : aucun fichier n'a été lu. Utilise uniquement un CSV fictif.");
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       let lignes;
@@ -470,7 +483,7 @@ export function PilotageActionsPage() {
         return;
       }
       if (!lignes.length) {
-        setMessage("Le fichier n’a pas été reconnu comme CSV exploitable. Essayer un export CSV Insertis.");
+        setMessage("CSV inexploitable. Utilise un fichier de démonstration fictif au format attendu.");
         return;
       }
 
@@ -664,7 +677,7 @@ export function PilotageActionsPage() {
         <section style={s.card}>
           <div style={s.grid}>
             <label>
-              <span style={s.small}>Importer le CSV Insertis</span>
+              <span style={s.small}>Importer un CSV fictif (démonstration)</span>
               <input style={s.input} type="file" accept=".csv,text/csv" onChange={importerCsv} />
             </label>
             <label>
@@ -689,7 +702,7 @@ export function PilotageActionsPage() {
             </div>
           </div>
           <p style={{ margin: "10px 0 0", color: "#94A3B8", fontSize: "13px" }}>
-            La file se reclasse dès qu’un champ change. Les données restent dans ce navigateur. Ne pas pousser les exports usagers sur GitHub.
+            MODE DÉMONSTRATION — DONNÉES FICTIVES UNIQUEMENT. Les saisies sont conservées dans le navigateur sans chiffrement applicatif. Ne charge jamais d'export nominatif Insertis ni de dossier réel, ici ou sur GitHub.
           </p>
           {message && <p style={s.message}>{message}</p>}
         </section>
@@ -697,7 +710,7 @@ export function PilotageActionsPage() {
         {rows.length === 0 ? (
           <section style={s.card}>
             <h2 style={s.h2}>Pour démarrer</h2>
-            <p style={s.intro}>Importer la file active Insertis en CSV ou créer un dossier manuel de test. Dès qu’un dossier existe, il est placé dans la file selon son urgence.</p>
+            <p style={s.intro}>Importer uniquement un CSV entièrement fictif ou créer un dossier manuel de test. Aucun export réel d'Insertis ne doit être chargé dans cette démonstration.</p>
           </section>
         ) : (
           <>
