@@ -52,11 +52,11 @@ describe("fiche minute de démonstration", () => {
   it("ne transforme pas une inquiétude CAF en fait confirmé ni en analyse inventée", () => {
     render(<MemoryRouter><TnsFicheMinutePage /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText(/Mes notes brutes/), {
-      target: { value: "Peur de perdre la CAF\\nDTR à vérifier" },
+      target: { value: "Peur de perdre la CAF\nDTR à vérifier" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Préparer depuis mes notes" }));
     expect(screen.getByLabelText(/Analyse professionnelle/).value).toBe("");
-    expect(screen.getByLabelText(/Faits \\/ situation abordée/).value).toBe("");
+    expect(screen.getByLabelText("Faits / situation abordée").value).toBe("");
     fireEvent.change(screen.getByLabelText("Rubrique pour la note 1"), { target: { value: "parole" } });
     fireEvent.change(screen.getByLabelText("Rubrique pour la note 2"), { target: { value: "vigilance" } });
     fireEvent.click(screen.getByRole("button", { name: "Ajouter aux rubriques choisies" }));
@@ -69,7 +69,7 @@ describe("fiche minute de démonstration", () => {
   it("préserve les champs déjà rédigés et les lignes laissées non classées", () => {
     render(<MemoryRouter><TnsFicheMinutePage /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText(/Analyse professionnelle/), { target: { value: "Analyse rédigée par la professionnelle" } });
-    fireEvent.change(screen.getByLabelText(/Mes notes brutes/), { target: { value: "RDV annoncé\\nDate à préciser" } });
+    fireEvent.change(screen.getByLabelText(/Mes notes brutes/), { target: { value: "RDV annoncé\nDate à préciser" } });
     fireEvent.click(screen.getByRole("button", { name: "Préparer depuis mes notes" }));
     fireEvent.change(screen.getByLabelText("Rubrique pour la note 1"), { target: { value: "parole" } });
     fireEvent.click(screen.getByRole("button", { name: "Ajouter aux rubriques choisies" }));
