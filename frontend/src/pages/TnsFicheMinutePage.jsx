@@ -61,18 +61,17 @@ function genererNoteSociale(fiche) {
   ].join("\n");
 }
 
-function preparerDepuisNotes(notes) {
-  const texte = propre(notes);
-  if (!texte) return null;
+const RUBRIQUES_NOTE = [
+  ["faits", "Faits documentés / situation abordée"],
+  ["parole", "Parole de la personne (déclaratif)"],
+  ["analyse", "Analyse professionnelle rédigée par moi"],
+  ["demarches", "Démarches réellement effectuées"],
+  ["vigilance", "Point de vigilance / à vérifier"],
+  ["suitePrevue", "Suite prévue (à confirmer)"],
+];
 
-  return {
-    faits: texte,
-    parole: "",
-    analyse: "Situation à reprendre à partir des éléments notés. Vérifier les informations utiles avant transmission.",
-    demarches: "",
-    vigilance: "",
-    suitePrevue: "",
-  };
+function decouperNotesBrutes(texte) {
+  return String(texte || "").split(/\r?\n/).map((ligne) => ligne.trim()).filter(Boolean);
 }
 
 const s = {
@@ -113,11 +112,18 @@ const s = {
 export function TnsFicheMinutePage() {
   const [fiche, setFiche] = useState(getInitialFiche);
   const [message, setMessage] = useState("");
+  const [triVisible, setTriVisible] = useState(false);
+  const [repartition, setRepartition] = useState({});
+  const lignesBrutes = useMemo(() => decouperNotesBrutes(fiche.notesBrutes), [fiche.notesBrutes]);
   const traceCourte = useMemo(() => genererTraceCourte(fiche), [fiche]);
   const noteSociale = useMemo(() => genererNoteSociale(fiche), [fiche]);
 
   function update(field, value) {
     setFiche((current) => ({ ...current, [field]: value }));
+    if (field === "notesBrutes") {
+      setTriVisible(false);
+      setRepartition({});
+    }
     setMessage("");
   }
 
@@ -146,17 +152,45 @@ export function TnsFicheMinutePage() {
       return;
     }
     setFiche(ficheVide);
+    setTriVisible(false);
+    setRepartition({});
     setMessage("Fiche remise à zéro.");
   }
 
   function repartirNotes() {
-    const proposition = preparerDepuisNotes(fiche.notesBrutes);
-    if (!proposition) {
+    if (!lignesBrutes.length) {
       setMessage("Ajoute d’abord tes notes brutes.");
       return;
     }
-    setFiche((current) => ({ ...current, ...proposition }));
-    setMessage("Notes brutes placées dans la situation abordée. Tu peux maintenant préciser les rubriques sociales.");
+    setTriVisible(true);
+    setMessage("Choisis toi-même la rubrique de chaque ligne. Rien n'est analysé ou classé automatiquement.");
+  }
+
+  function confirmerRepartition() {
+    const ajouts = {};
+    const restantes = [];
+    lignesBrutes.forEach((ligne, index) => {
+      const rubrique = repartition[index];
+      if (RUBRIQUES_NOTE.some(([id]) => id === rubrique)) {
+        ajouts[rubrique] = [...(ajouts[rubrique] || []), ligne];
+      } else {
+        restantes.push(ligne);
+      }
+    });
+    if (!Object.keys(ajouts).length) {
+      setMessage("Choisis au moins une rubrique, ou conserve tes notes brutes.");
+      return;
+    }
+    setFiche((current) => {
+      const next = { ...current, notesBrutes: restantes.join("\n") };
+      Object.entries(ajouts).forEach(([rubrique, lignes]) => {
+        next[rubrique] = [propre(current[rubrique]), ...lignes].filter(Boolean).join("\n");
+      });
+      return next;
+    });
+    setRepartition({});
+    setTriVisible(false);
+    setMessage("Lignes réparties selon tes choix, sans interprétation automatique. Relis et vérifie avant toute copie.");
   }
 
   return (
@@ -185,11 +219,36 @@ export function TnsFicheMinutePage() {
               onChange={(event) => update("notesBrutes", event.target.value)}
               placeholder="Ex. Mme dit qu’elle est perdue avec la CAF, DTR pas faite, peur coupure RSA, projet vente marché à reprendre, vérifier URSSAF..."
             />
-            <span style={s.small}>Tu peux écrire vite, sans forme. L’outil ne doit pas inventer : il t’aide surtout à ranger et reformuler.</span>
+            <span style={s.small}>Écris une information par ligne pour pouvoir la classer ensuite. Aucune analyse automatique : ne saisis ici que des situations fictives.</span>
           </label>
           <div style={s.actions}>
             <button style={s.button} type="button" onClick={repartirNotes}>Préparer depuis mes notes</button>
           </div>
+          {triVisible && (
+            <div style={{ ...s.helpBox, marginTop: "12px" }}>
+              <p style={{ marginTop: 0 }}><strong>Tri sous ton contrôle :</strong> classe chaque ligne seulement si tu sais où elle appartient. Une inquiétude déclarée n'est pas un fait vérifié. Les lignes non classées restent dans tes notes brutes.</p>
+              <div style={{ display: "grid", gap: "10px" }}>
+                {lignesBrutes.map((ligne, index) => (
+                  <label key={index} style={s.field}>
+                    <span style={{ fontWeight: 500, overflowWrap: "anywhere" }}>{ligne}</span>
+                    <select
+                      style={{ ...s.textarea, minHeight: "42px" }}
+                      aria-label={`Rubrique pour la note ${index + 1}`}
+                      value={repartition[index] || ""}
+                      onChange={(event) => setRepartition((current) => ({ ...current, [index]: event.target.value }))}
+                    >
+                      <option value="">Conserver en note brute</option>
+                      {RUBRIQUES_NOTE.map(([id, libelle]) => <option key={id} value={id}>{libelle}</option>)}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <div style={s.actions}>
+                <button style={s.mainButton} type="button" onClick={confirmerRepartition}>Ajouter aux rubriques choisies</button>
+                <button style={s.button} type="button" onClick={() => { setTriVisible(false); setRepartition({}); }}>Annuler le tri</button>
+              </div>
+            </div>
+          )}
         </section>
 
         <section style={s.card}>
