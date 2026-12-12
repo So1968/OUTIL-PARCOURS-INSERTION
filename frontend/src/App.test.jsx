@@ -45,6 +45,25 @@ describe("navigation principale", () => {
     expect(screen.queryByRole("link", { name: "File active" })).not.toBeInTheDocument();
   });
 
+  it("ouvre la coordination TNS dans Accompagnement et permet le retour", async () => {
+    localStorage.setItem("artag-prototype-current-role", "professionnelle-appui-tns");
+    renderApp("/accompagnement-global");
+    fireEvent.click(await screen.findByRole("link", { name: "Ouvrir la coordination TNS" }));
+    expect(await screen.findByRole("heading", { name: "Coordination TNS" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Accompagnement" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(await screen.findByRole("link", { name: "Retour Appui TNS" }));
+    expect(await screen.findByRole("heading", { name: "Accompagnement global" })).toBeInTheDocument();
+  });
+
+  it.each(["/appui-tns/coordination", "/accompagnement-global/coordination"])(
+    "refuse la coordination au profil accueil via %s", async path => {
+      localStorage.setItem("artag-prototype-current-role", "accueil");
+      renderApp(path);
+      expect(await screen.findByRole("heading", { name: "Cet espace n’est pas ouvert à ce profil." })).toBeInTheDocument();
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    },
+  );
+
   it("conserve la compatibilité des anciennes routes Appui TNS", async () => {
     renderApp("/appui-tns/fiche-minute");
 
