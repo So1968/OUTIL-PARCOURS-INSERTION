@@ -59,6 +59,15 @@ export function TnsPage() {
             Ouvrir les documents
           </Link>
         </article>
+
+        <article className="page-card">
+          <p className="referentiel-label">Appui TNS</p>
+          <h2>Coordination TNS</h2>
+          <p>Préciser qui fait quoi avec la personne accompagnée et convenir de la prochaine action.</p>
+          <Link className="secondary-button" to="/accompagnement-global/coordination">
+            Ouvrir la coordination TNS
+          </Link>
+        </article>
       </section>
 
       <Link className="back-link" to="/">

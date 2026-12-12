@@ -91,12 +91,13 @@ function AppRoutes() {
         <Route path="/accompagnement-global/echeances-vigilances" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><EcheancesVigilancesPage /></ProtectedPage>} />
         <Route path="/accompagnement-global/documents" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><DocumentsHubPage /></ProtectedPage>} />
         <Route path="/accompagnement-global/orientation" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><CadreOrientationPage /></ProtectedPage>} />
-        <Route path="/appui-tns/coordination" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><TnsCoordinationPage /></ProtectedPage>} />
+        <Route path="/accompagnement-global/coordination" element={<ProtectedPage allowedRoles={ACCOMPAGNEMENT_ROLES}><TnsCoordinationPage /></ProtectedPage>} />
 
         <Route path="/direction" element={<ProtectedPage allowedRoles={PORTE_DIRECTION_ROLES}><DirectionPage /></ProtectedPage>} />
         <Route path="/direction/regulation" element={<ProtectedPage allowedRoles={DIRECTION_ROLES}><DirectionRegulationPage /></ProtectedPage>} />
         <Route path="/direction/gouvernance" element={<ProtectedPage allowedRoles={GOUVERNANCE_ROLES}><GouvernancePage /></ProtectedPage>} />
 
+        <Route path="/appui-tns/coordination" element={<Navigate to="/accompagnement-global/coordination" replace />} />
         <Route path="/appui-tns" element={<Navigate to="/accompagnement-global" replace />} />
         <Route path="/appui-tns/fiche-minute" element={<Navigate to="/accompagnement-global/fiche-minute" replace />} />
         <Route path="/appui-tns/analyse" element={<Navigate to="/accompagnement-global/lecture-globale" replace />} />
