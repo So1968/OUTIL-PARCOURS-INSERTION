@@ -2,34 +2,10 @@ import { Link } from "react-router-dom";
 import { ACCOMPAGNEMENT_ROLES, CONTINUITE_ROLES, PARCOURS_ROLES, PORTE_DIRECTION_ROLES, roleIsAllowed } from "../auth/access";
 import { useRole } from "../auth/useRole";
 
-const entreesPrincipales = [
-  {
-    titre: "Je suis avec une personne",
-    texte: "Faire l’évaluation avec elle, sans afficher les notes professionnelles.",
-    lien: "/evaluation-personne",
-    bouton: "Ouvrir l’évaluation",
-    roles: ACCOMPAGNEMENT_ROLES,
-  },
-  {
-    titre: "Je regarde ma file active",
-    texte: "Voir les urgences, les actions à faire, les échéances et les traces Insertis.",
-    lien: "/pilotage-actions",
-    bouton: "Ouvrir la file active",
-    roles: ACCOMPAGNEMENT_ROLES,
-  },
-];
-
-const raccourcis = [
-  { label: "Parcours social / socio-professionnel", to: "/parcours-social-socio-professionnel", roles: PARCOURS_ROLES },
-  { label: "Accompagnement global", to: "/accompagnement-global", roles: ACCOMPAGNEMENT_ROLES },
-  { label: "Continuité de service", to: "/continuite-service", roles: CONTINUITE_ROLES },
-  { label: "Direction", to: "/direction", roles: PORTE_DIRECTION_ROLES },
-];
-
 export function AccueilPage() {
   const { currentRole } = useRole();
-  const entreesVisibles = entreesPrincipales.filter(({ roles }) => roleIsAllowed(currentRole, roles));
-  const raccourcisVisibles = raccourcis.filter(({ roles }) => roleIsAllowed(currentRole, roles));
+  const parcours = roleIsAllowed(currentRole, PARCOURS_ROLES);
+  const appui = roleIsAllowed(currentRole, ACCOMPAGNEMENT_ROLES);
 
   return (
     <main className="accueil-simple">
@@ -39,37 +15,47 @@ export function AccueilPage() {
           <div>
             <p className="accueil-simple__label">Outil de parcours et d’appui insertion</p>
             <h1>Qu’est-ce que je fais maintenant ?</h1>
-            <p className="accueil-simple__intro">
-              Choisir le point d’entrée utile. Les informations détaillées restent dans le dossier et les espaces autorisés.
-            </p>
           </div>
         </header>
 
-        {entreesVisibles.length > 0 ? (
-          <section className="accueil-simple__grid" aria-label="Actions principales">
-            {entreesVisibles.map((entree) => (
-              <Link className="accueil-simple__card" key={entree.lien} to={entree.lien}>
-                <h2>{entree.titre}</h2>
-                <p>{entree.texte}</p>
-                <span>{entree.bouton}</span>
+        {(parcours || appui) && (
+          <nav className="accueil-simple__grid" aria-label="Actions principales">
+            {parcours && (
+              <Link className="accueil-simple__card" aria-label="Parcours social socio-professionnel" to="/parcours-social-socio-professionnel">
+                <span>Parcours social<br />socio-professionnel</span>
               </Link>
-            ))}
-          </section>
-        ) : (
-          <section className="accueil-simple__aide">
-            Ce profil ouvre uniquement les espaces nécessaires à sa mission. Utilisez les accès proposés ci-dessous.
-          </section>
+            )}
+            {appui && (
+              <Link className="accueil-simple__card" to="/accompagnement-global">Appui TNS</Link>
+            )}
+          </nav>
         )}
 
-        <nav className="accueil-simple__raccourcis" aria-label="Autres espaces autorisés">
-          {raccourcisVisibles.map(({ label, to }) => (
-            <Link key={to} to={to}>{label}</Link>
-          ))}
-        </nav>
+        <svg className="accueil-simple__chemin" viewBox="0 0 960 54" aria-hidden="true">
+          <path d="M5 38 C180 49 252 1 415 26 S686 49 774 23 Q858 1 955 18" />
+          <circle cx="415" cy="26" r="4" />
+        </svg>
 
-        <section className="accueil-simple__aide">
-          <strong>Repère :</strong> la page personne sert à échanger. La file active sert à prioriser. Le dossier professionnel sert à analyser et tracer.
-        </section>
+        <nav className="accueil-simple__raccourcis" aria-label="Autres espaces autorisés">
+          {appui && (
+            <>
+              <Link to="/evaluation-personne">Ouvrir l’évaluation</Link>
+              <Link to="/pilotage-actions">Ouvrir la file active</Link>
+            </>
+          )}
+          {roleIsAllowed(currentRole, CONTINUITE_ROLES) && (
+            <Link to="/continuite-service">Continuité de service</Link>
+          )}
+          {roleIsAllowed(currentRole, PORTE_DIRECTION_ROLES) && (
+            <Link className="accueil-simple__direction" to="/direction">
+              <svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M2 22V10a8 8 0 0 1 16 0v12ZM5 22V10a5 5 0 0 1 10 0v12M8 6v16m4-16v16" />
+                <circle cx="13" cy="15" r="1" fill="currentColor" />
+              </svg>
+              Direction
+            </Link>
+          )}
+        </nav>
 
         <p className="accueil-simple__signature">Outil conçu par Sofia de los Rios dans le cadre de sa mission.</p>
       </div>

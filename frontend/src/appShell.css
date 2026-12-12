@@ -99,8 +99,8 @@
 .accueil-simple {
   min-height: calc(100vh - 110px);
   padding: 34px 22px 56px;
-  background: #faf6ef;
-  color: #3f372f;
+  background: #faf6ef !important;
+  color: #3f372f !important;
 }
 
 .accueil-simple__wrap {
@@ -141,52 +141,58 @@
   line-height: 1.08;
 }
 
-.accueil-simple__intro {
-  max-width: 760px;
-  margin: 12px 0 0;
-  color: #6f6559;
-  font-size: 1.05rem;
-  line-height: 1.55;
-}
-
 .accueil-simple__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 18px;
-  margin-top: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  justify-items: center;
+  gap: 24px;
+  margin-top: clamp(24px, 5vw, 56px);
 }
 
 .accueil-simple__card {
-  display: block;
-  min-height: 210px;
-  padding: 24px;
+  display: grid;
+  place-items: center;
+  width: min(100%, 500px);
+  min-height: clamp(146px, 19vw, 215px);
   border: 1px solid #dccfbe;
-  border-radius: 30px;
+  border-radius: 48% 52% 43% 57% / 56% 48% 52% 44%;
   background: #efe4d2;
-  box-shadow: 0 12px 28px rgba(63, 55, 47, 0.08);
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
-
-.accueil-simple__card:hover,
-.accueil-simple__card:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 34px rgba(63, 55, 47, 0.13);
-  outline: 3px solid rgba(194, 151, 74, 0.35);
-}
-
-.accueil-simple__card h2 {
-  margin: 0;
   color: #3f372f;
-  font-size: 1.55rem;
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  font-weight: 750;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
 }
 
-.accueil-simple__card p {
-  margin: 12px 0 20px;
-  color: #6f6559;
-  line-height: 1.5;
+.accueil-simple__card:nth-child(2) {
+  border-radius: 55% 45% 51% 49% / 48% 56% 44% 52%;
 }
 
-.accueil-simple__card span,
+.accueil-simple__card:hover {
+  border-color: #7a845f;
+  box-shadow: 0 6px 16px #3f372f14;
+}
+
+.accueil-simple a:focus-visible {
+  outline: 3px solid #7a845f;
+  outline-offset: 3px;
+}
+
+.accueil-simple__chemin {
+  display: block;
+  width: 100%;
+  margin: 16px auto;
+  fill: #c2974a;
+}
+
+.accueil-simple__chemin path {
+  fill: none;
+  stroke: #a8b08d;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
 .status-page__card a {
   display: inline-flex;
   min-height: 40px;
@@ -215,14 +221,14 @@
   font-weight: 750;
 }
 
-.accueil-simple__aide {
-  margin-top: 18px;
-  padding: 16px 18px;
-  border: 1px solid #dccfbe;
-  border-radius: 18px;
-  background: #fffaf4;
+.accueil-simple__raccourcis .accueil-simple__direction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  background: transparent;
+  border-color: transparent;
   color: #6f6559;
-  line-height: 1.5;
 }
 
 .accueil-simple__signature {
@@ -284,4 +290,13 @@
   .accueil-simple__signature {
     text-align: left;
   }
+}
+
+/* Le thème global impose ses couleurs sur main et h1. */
+.accueil-simple h1 {
+  color: #3f372f !important;
+}
+
+.accueil-simple__label {
+  color: #6f6559;
 }
