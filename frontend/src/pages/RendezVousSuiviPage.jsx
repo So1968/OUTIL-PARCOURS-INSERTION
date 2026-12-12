@@ -1,3 +1,5 @@
+import { useRole } from "../auth/useRole";
+import { ACCOMPAGNEMENT_ROLES, PARCOURS_ROLES, roleIsAllowed } from "../auth/access";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -155,6 +157,7 @@ function analyserAssiduite(historique) {
 }
 
 export function RendezVousSuiviPage() {
+  const { currentRole } = useRole();
   const [rdv, setRdv] = useState(rdvInitial);
   const [historique, setHistorique] = useState(getHistoriqueInitial);
   const [copie, setCopie] = useState("");
@@ -447,12 +450,20 @@ export function RendezVousSuiviPage() {
       </section>
 
       <div className="identity-actions">
-        <Link className="secondary-button" to="/parcours-social-socio-professionnel/dossier">
-          Retour dossier
-        </Link>
-        <Link className="secondary-button" to="/appui-tns/analyse">
-          Aller au diagnostic TNS
-        </Link>
+        {roleIsAllowed(currentRole, PARCOURS_ROLES) ? (
+          <Link className="secondary-button" to="/parcours-social-socio-professionnel/dossier">
+            Retour dossier
+          </Link>
+        ) : (
+          <Link className="secondary-button" to="/continuite-service">
+            Retour à la continuité de service
+          </Link>
+        )}
+        {roleIsAllowed(currentRole, ACCOMPAGNEMENT_ROLES) && (
+          <Link className="secondary-button" to="/appui-tns/analyse">
+            Aller au diagnostic TNS
+          </Link>
+        )}
       </div>
     </main>
   );

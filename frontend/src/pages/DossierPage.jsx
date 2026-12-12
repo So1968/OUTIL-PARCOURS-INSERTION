@@ -1,3 +1,5 @@
+import { useRole } from "../auth/useRole";
+import { PARCOURS_ROLES, roleIsAllowed } from "../auth/access";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { champsSuiviContinuite } from "../data/continuiteModele";
@@ -277,6 +279,7 @@ function BlocRepliable({ title, children, defaultOpen = true }) {
 }
 
 export function DossierPage({ mode = "complet" }) {
+  const { currentRole } = useRole();
   const [dossier, setDossier] = useState(getInitialDossier);
   const [reperes] = useState(getInitialReperes);
   const [messageValidation, setMessageValidation] = useState("");
@@ -541,9 +544,11 @@ export function DossierPage({ mode = "complet" }) {
             </div>
 
             <div className="identity-actions">
-              <Link className="primary-button" to="/parcours-social-socio-professionnel/socle">
-                Compléter les repères d’autonomie
-              </Link>
+              {roleIsAllowed(currentRole, PARCOURS_ROLES) && (
+                <Link className="primary-button" to="/parcours-social-socio-professionnel/socle">
+                  Compléter les repères d’autonomie
+                </Link>
+              )}
 
               <Link className="secondary-button" to="/continuite-service">
                 Voir la continuité de service
