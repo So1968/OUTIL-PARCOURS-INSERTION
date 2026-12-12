@@ -1,3 +1,4 @@
+import { RoleProvider } from "../auth/RoleContext";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -8,7 +9,7 @@ describe("rappels de rendez-vous : vérification de l'accord", () => {
   afterEach(() => cleanup());
 
   it("ne présume jamais l'accord et bloque les liens d'envoi par défaut", () => {
-    render(<MemoryRouter><RendezVousSuiviPage /></MemoryRouter>);
+    render(<MemoryRouter><RoleProvider><RendezVousSuiviPage /></RoleProvider></MemoryRouter>);
 
     expect(screen.getByLabelText("Accord pour rappel")).toHaveValue("À demander");
     expect(screen.queryByRole("link", { name: "Ouvrir SMS J-7" })).not.toBeInTheDocument();
@@ -17,7 +18,7 @@ describe("rappels de rendez-vous : vérification de l'accord", () => {
   });
 
   it("n'ouvre les liens d'envoi qu'après sélection explicite de Oui", () => {
-    render(<MemoryRouter><RendezVousSuiviPage /></MemoryRouter>);
+    render(<MemoryRouter><RoleProvider><RendezVousSuiviPage /></RoleProvider></MemoryRouter>);
 
     const accord = screen.getByLabelText("Accord pour rappel");
     fireEvent.change(accord, { target: { value: "Oui" } });
